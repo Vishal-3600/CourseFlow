@@ -1,33 +1,9 @@
-# CourseFlow — Submission
+# Assignment 05 Submission Summary
 
-## Team / Author
-
-> _TODO: Fill in team member names and student IDs._
-
-## Project Overview
-
-> _TODO: Brief summary of the project and its purpose._
-
-## Features Implemented
-
-> _TODO: List all features that have been implemented._
-
-## Setup Instructions
-
-> _TODO: Reference README.md or provide quick-start steps._
-
-## Known Issues / Limitations
-
-> _TODO: Document any known bugs or limitations._
-
-## Future Improvements
-
-> _TODO: List planned enhancements or features not yet implemented._
-
-## Screenshots
-
-> _TODO: Add screenshots demonstrating key features._
-
-## References
-
-> _TODO: List any external resources, tutorials, or libraries used._
+- **Project:** CourseFlow — Enterprise Course Delivery & Enrollment Platform
+- **Stack:** React 19, Vite 6, Tailwind CSS 3, Axios, Lucide React, Recharts | Java 21, Spring Boot 3.4.1, Spring Security (JWT), Spring Data JPA, Flyway, MySQL 8
+- **Test Status:**
+  - Backend: `.\mvnw.cmd test` — 71 tests run, 0 failures, 0 errors (unit + Spring Security MockMvc tests with Mockito; no local MySQL instance was available in this environment to execute Flyway migrations live against MySQL).
+  - Frontend: `npm run build` — Vite production bundle built cleanly (`dist/`).
+- **Demo Data:** Idempotent `DemoDataSeeder` (`APP_SEED_DEMO_DATA=true`) creates 1 instructor (`instructor@courseflow.demo` / `DemoInstructor123!`), 3 learners (`alice@courseflow.demo`, `bob@courseflow.demo`, `charlie@courseflow.demo` / `DemoLearner123!`), 4 courses (`PUBLISHED`, `DRAFT`, `ARCHIVED`), lessons, enrollments in all 3 progress states, activity logs, and an 18-day inactive enrollment for Bob.
+- **Deployment Config:** `frontend/vercel.json` (Vercel SPA rewrites) and `render.yaml` (Render Java web service with `prod` profile and `/api/health`).

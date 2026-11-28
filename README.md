@@ -1,136 +1,93 @@
-# CourseFlow — Course Delivery & Enrollment Platform
+# CourseFlow — Enterprise Course Delivery & Enrollment Platform
 
-CourseFlow is a full-stack web application for online course delivery and enrollment. Instructors can create and manage courses with structured modules and lessons, while students can browse, enroll, and track their learning progress.
-
-## Tech Stack
-
-| Layer    | Technology                    |
-|----------|-------------------------------|
-| Frontend | React 18 + Vite 5, React Router, Axios, Tailwind CSS |
-| Backend  | Spring Boot 3, Spring Security, Spring Data JPA |
-| Database | MySQL 8                       |
-| Auth     | JWT (JSON Web Tokens)         |
-| Build    | Maven (backend), npm (frontend) |
+CourseFlow is a full-stack modular monolith for internal company training and course delivery, built with **React 19 + Vite 6 + Tailwind CSS 3** and **Spring Boot 3.4.1 (Java 21) + MySQL 8 + Flyway**.
 
 ## Prerequisites
 
-- **Java 21** (JDK)
-- **Node.js 18+** and npm
-- **MySQL 8**
-- **Maven 3.9+**
+- **Java 21** (`JAVA_HOME` configured)
+- **MySQL 8.x** running locally (or managed MySQL URL in production)
+- **Node.js 20+** and **npm**
+- Maven Wrapper (`./mvnw` / `mvnw.cmd`) is included in `backend/`
 
-## Local Setup
+## Environment Variables
 
-### 1. Clone the repository
+Copy `.env.example` and configure your environment:
 
-```bash
-git clone <repo-url>
-cd LearnPro
-```
+| Variable | Description | Default |
+|---|---|---|
+| `DB_URL` | JDBC MySQL connection string | `jdbc:mysql://localhost:3306/courseflow` |
+| `DB_USERNAME` | MySQL username | `root` |
+| `DB_PASSWORD` | MySQL password | *(empty)* |
+| `JWT_SECRET` | Secret key for signing HS256 JWTs (256-bit+) | `change-me-in-production` |
+| `JWT_EXPIRATION` | Token lifetime in milliseconds | `86400000` (24h) |
+| `CORS_ALLOWED_ORIGINS` | Comma-separated allowed frontend origins | `http://localhost:5173` |
+| `APP_SEED_DEMO_INSTRUCTOR` | Seed only demo instructor account | `false` |
+| `APP_SEED_DEMO_DATA` | Seed full demo courses/learners/enrollments/alerts | `false` |
+| `VITE_API_BASE_URL` | Frontend API base URL (empty uses Vite `/api` proxy) | `http://localhost:8080` |
 
-### 2. Configure environment variables
+## Local Startup
 
-Copy the example environment file and fill in your values:
-
-```bash
-cp .env.example .env
-```
-
-See the [Environment Variables](#environment-variables) section below for details.
-
-### 3. Database setup
-
-Create the MySQL database:
-
+### 1. Database
+Create a MySQL 8 database named `courseflow`:
 ```sql
 CREATE DATABASE courseflow;
 ```
+Flyway automatically runs `backend/src/main/resources/db/migration/V1__init.sql` on startup.
 
-Flyway migrations run automatically on backend startup and will create all required tables.
-
-### 4. Backend
-
-```bash
+### 2. Backend
+```powershell
 cd backend
-mvn clean install
-mvn spring-boot:run
+$env:APP_SEED_DEMO_DATA = "true"
+.\mvnw.cmd spring-boot:run
 ```
+Backend starts on `http://localhost:8080`. Health check: `GET /api/health`.
 
-The API server starts at `http://localhost:8080`.
-
-### 5. Frontend
-
-```bash
+### 3. Frontend
+```powershell
 cd frontend
 npm install
 npm run dev
 ```
+Frontend starts on `http://localhost:5173` and proxies `/api` requests to `http://localhost:8080`.
 
-The dev server starts at `http://localhost:5173`.
+## Demo Credentials (when `APP_SEED_DEMO_DATA=true`)
 
-## Environment Variables
+| Role | Email | Password |
+|---|---|---|
+| Instructor | `instructor@courseflow.demo` | `DemoInstructor123!` |
+| Learner (Completed & In Progress) | `alice@courseflow.demo` | `DemoLearner123!` |
+| Learner (18-Day Inactive Alert) | `bob@courseflow.demo` | `DemoLearner123!` |
+| Learner (Not Started) | `charlie@courseflow.demo` | `DemoLearner123!` |
 
-All environment variables are documented in [`.env.example`](.env.example):
+Public registration (`/api/auth/register`) **always** creates `LEARNER` accounts.
 
-| Variable                | Description                              | Default                        |
-|-------------------------|------------------------------------------|--------------------------------|
-| `DB_URL`                | JDBC connection string for MySQL         | `jdbc:mysql://localhost:3306/courseflow` |
-| `DB_USERNAME`           | Database username                        | `root`                         |
-| `DB_PASSWORD`           | Database password                        | *(empty)*                      |
-| `JWT_SECRET`            | Secret key for signing JWTs (≥256 bits)  | —                              |
-| `JWT_EXPIRATION`        | JWT token expiration in milliseconds     | `86400000` (24 hours)          |
-| `SERVER_PORT`           | Backend server port                      | `8080`                         |
-| `CORS_ALLOWED_ORIGINS`  | Allowed CORS origins                     | `http://localhost:5173`        |
-| `VITE_API_BASE_URL`     | Frontend → Backend API base URL          | `http://localhost:8080`        |
+## Running Tests & Builds
 
-## Running Tests
-
-### Backend
-
-```bash
+```powershell
+# Backend unit & security tests (71 tests)
 cd backend
-mvn test
-```
+.\mvnw.cmd test
 
-### Frontend
+# Backend production JAR
+.\mvnw.cmd clean package -DskipTests
 
-```bash
+# Frontend production bundle
 cd frontend
-npm run test
+npm run build
 ```
 
-## Project Structure
+## API Overview
 
-```
-LearnPro/
-├── backend/               # Spring Boot API
-│   ├── src/
-│   │   ├── main/
-│   │   │   ├── java/      # Application source code
-│   │   │   └── resources/ # Config & Flyway migrations
-│   │   └── test/          # Unit & integration tests
-│   └── pom.xml
-├── frontend/              # React + Vite SPA
-│   ├── src/
-│   │   ├── components/    # Reusable UI components
-│   │   ├── pages/         # Route-level page components
-│   │   ├── services/      # API client layer
-│   │   └── App.jsx
-│   ├── package.json
-│   └── vite.config.js
-├── docs/                  # Project documentation
-├── .env.example           # Environment variable template
-├── .gitignore
-├── README.md
-└── SUBMISSION.md
-```
+- **Auth:** `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/me`, `POST /api/auth/logout`
+- **Courses:** `GET /api/courses` (server-side search/filter/sort/pagination), `POST /api/courses`, `GET /api/courses/{id}`, `PUT /api/courses/{id}`, `POST /api/courses/{id}/publish|archive|restore`
+- **Lessons:** `GET/POST /api/courses/{id}/lessons`, `PUT /api/lessons/{id}`, `PUT /api/courses/{id}/lessons/reorder`, `DELETE /api/lessons/{id}` (soft delete)
+- **Enrollments & Progress:** `POST /api/courses/{id}/enroll`, `POST /api/courses/{id}/enrollments`, `POST /api/courses/{id}/enrollments/bulk`, `GET /api/my/enrollments`, `GET /api/courses/{id}/enrollments`, `POST /api/enrollments/{eid}/lessons/{lid}/start|complete`
+- **Reports & Dashboard:** `GET /api/courses/{id}/progress.csv`, `GET /api/dashboard/summary|enrollments-by-course|progress-breakdown|completions-eight-weeks`
+- **Activity & Alerts:** `GET /api/courses/{id}/activity`, `POST /api/courses/{id}/comments`, `GET /api/alerts/inactive-learners`, `POST /api/alerts/{enrollmentId}/dismiss`
+- **Health:** `GET /api/health`
 
-## Documentation
+## Deployment Notes
 
-Detailed documentation is available in the [`/docs/`](docs/) folder:
-
-- [Architecture](docs/architecture.md) — System architecture and design
-- [Database Schema](docs/schema.md) — Entity-relationship model and table definitions
-- [Project Plan](docs/plan.md) — Development plan and milestones
-- [Decisions](docs/decisions.md) — Architectural decision records
-- [AI Prompts](docs/ai-prompts.md) — AI-assisted development prompts and logs
+- **Frontend (Vercel):** Set Root Directory to `frontend`, Build Command `npm run build`, Output Directory `dist`, and environment variable `VITE_API_BASE_URL` pointing to your deployed backend URL. `frontend/vercel.json` handles SPA rewrites.
+- **Backend (Render):** Use `render.yaml` (Root Directory `backend`, `SPRING_PROFILES_ACTIVE=prod`, `ddl-auto=none` with Flyway enabled). Configure `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `JWT_SECRET`, and `CORS_ALLOWED_ORIGINS`.
+- **Free-tier notes:** Render free web services spin down after inactivity (cold start ~30–50s); MySQL requires an external managed database (e.g., Aiven, Railway, or TiDB Cloud).
