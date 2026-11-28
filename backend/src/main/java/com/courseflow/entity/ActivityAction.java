@@ -1,0 +1,14 @@
+package com.courseflow.entity;
+
+public enum ActivityAction {
+    COURSE_CREATED,
+    COURSE_EDITED,
+    COURSE_PUBLISHED,
+    COURSE_ARCHIVED,
+    COURSE_RESTORED,
+    LESSON_CREATED,
+    LESSON_EDITED,
+    LESSON_REORDERED,
+    LESSON_REMOVED,
+    COMMENT_ADDED
+}
