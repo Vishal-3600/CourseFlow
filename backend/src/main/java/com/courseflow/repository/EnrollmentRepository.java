@@ -34,4 +34,7 @@ public interface EnrollmentRepository extends JpaRepository<Enrollment, Long> {
 
     @Query("SELECT e.completedAt FROM Enrollment e WHERE e.course.instructor.id = :instructorId AND e.completedAt IS NOT NULL AND e.completedAt >= :since")
     List<Instant> findCompletedAtSince(@Param("instructorId") Long instructorId, @Param("since") Instant since);
+
+    @Query("SELECT e FROM Enrollment e JOIN FETCH e.learner JOIN FETCH e.course WHERE e.course.instructor.id = :instructorId AND e.progressStatus = com.courseflow.entity.ProgressStatus.IN_PROGRESS AND e.lastActivityAt IS NOT NULL AND e.lastActivityAt < :cutoff ORDER BY e.lastActivityAt ASC")
+    List<Enrollment> findInactiveByInstructor(@Param("instructorId") Long instructorId, @Param("cutoff") Instant cutoff);
 }
