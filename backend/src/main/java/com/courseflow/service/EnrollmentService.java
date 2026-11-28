@@ -93,6 +93,10 @@ public class EnrollmentService {
             throw new BusinessRuleException("Can only enroll learners in published courses.");
         }
 
+        if (emails == null || emails.isEmpty()) {
+            return List.of();
+        }
+
         Set<String> processed = new LinkedHashSet<>();
         List<BulkEnrollResult> results = new ArrayList<>();
 
