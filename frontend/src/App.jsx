@@ -1,5 +1,22 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
+import ProtectedRoute from './components/ProtectedRoute';
+
+import LoginPage from './pages/auth/LoginPage';
+import RegisterPage from './pages/auth/RegisterPage';
+import NotFoundPage from './pages/NotFoundPage';
+
+import InstructorDashboardPage from './pages/instructor/InstructorDashboardPage';
+import CourseManagementPage from './pages/instructor/CourseManagementPage';
+import CourseFormPage from './pages/instructor/CourseFormPage';
+import InstructorCourseDetailPage from './pages/instructor/InstructorCourseDetailPage';
+import EnrollmentsProvisioningPage from './pages/instructor/EnrollmentsProvisioningPage';
+import InactivityAlertsPage from './pages/instructor/InactivityAlertsPage';
+import ActivityHistoryPage from './pages/instructor/ActivityHistoryPage';
+
+import CourseCataloguePage from './pages/learner/CourseCataloguePage';
+import MyLearningPage from './pages/learner/MyLearningPage';
+import CourseLearningPlayerPage from './pages/learner/CourseLearningPlayerPage';
 
 function App() {
   return (
@@ -7,7 +24,102 @@ function App() {
       <BrowserRouter>
         <Routes>
           <Route path="/" element={<Navigate to="/login" replace />} />
-          <Route path="/login" element={<div className="p-8 text-slate-700">CourseFlow — Scaffold Ready</div>} />
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/register" element={<RegisterPage />} />
+
+          {/* Instructor Routes */}
+          <Route
+            path="/instructor/dashboard"
+            element={
+              <ProtectedRoute allowedRoles={['INSTRUCTOR']}>
+                <InstructorDashboardPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/instructor/courses"
+            element={
+              <ProtectedRoute allowedRoles={['INSTRUCTOR']}>
+                <CourseManagementPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/instructor/courses/new"
+            element={
+              <ProtectedRoute allowedRoles={['INSTRUCTOR']}>
+                <CourseFormPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/instructor/courses/:courseId/edit"
+            element={
+              <ProtectedRoute allowedRoles={['INSTRUCTOR']}>
+                <CourseFormPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/instructor/courses/:courseId"
+            element={
+              <ProtectedRoute allowedRoles={['INSTRUCTOR']}>
+                <InstructorCourseDetailPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/instructor/enrollments"
+            element={
+              <ProtectedRoute allowedRoles={['INSTRUCTOR']}>
+                <EnrollmentsProvisioningPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/instructor/alerts"
+            element={
+              <ProtectedRoute allowedRoles={['INSTRUCTOR']}>
+                <InactivityAlertsPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/instructor/activity"
+            element={
+              <ProtectedRoute allowedRoles={['INSTRUCTOR']}>
+                <ActivityHistoryPage />
+              </ProtectedRoute>
+            }
+          />
+
+          {/* Learner Routes */}
+          <Route
+            path="/learner/catalogue"
+            element={
+              <ProtectedRoute allowedRoles={['LEARNER']}>
+                <CourseCataloguePage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/learner/my-learning"
+            element={
+              <ProtectedRoute allowedRoles={['LEARNER']}>
+                <MyLearningPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/learner/learn/:courseId"
+            element={
+              <ProtectedRoute allowedRoles={['LEARNER']}>
+                <CourseLearningPlayerPage />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </BrowserRouter>
     </AuthProvider>

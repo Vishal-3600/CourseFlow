@@ -1,0 +1,195 @@
+import { useState, useEffect } from 'react';
+import { Link, NavLink, useNavigate } from 'react-router-dom';
+import {
+  LayoutDashboard,
+  BookOpen,
+  UserPlus,
+  AlertTriangle,
+  History,
+  Compass,
+  GraduationCap,
+  LogOut,
+  Menu,
+  X,
+  Plus,
+} from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
+import api from '../api/client';
+
+export default function AppLayout({ children, title, breadcrumb }) {
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [alertCount, setAlertCount] = useState(0);
+
+  const isInstructor = user?.role === 'INSTRUCTOR';
+
+  useEffect(() => {
+    if (isInstructor) {
+      api.get('/alerts/inactive-learners')
+        .then((res) => setAlertCount(res.data?.activeCount ?? 0))
+        .catch(() => {});
+    }
+  }, [isInstructor]);
+
+  const handleLogout = () => {
+    logout();
+    navigate('/login');
+  };
+
+  const instructorNav = [
+    { to: '/instructor/dashboard', label: 'Dashboard', icon: LayoutDashboard },
+    { to: '/instructor/courses', label: 'Courses', icon: BookOpen },
+    { to: '/instructor/enrollments', label: 'Enrollments', icon: UserPlus },
+    { to: '/instructor/alerts', label: 'Inactivity Alerts', icon: AlertTriangle, badge: alertCount },
+    { to: '/instructor/activity', label: 'Activity History', icon: History },
+  ];
+
+  const learnerNav = [
+    { to: '/learner/catalogue', label: 'Course Catalogue', icon: Compass },
+    { to: '/learner/my-learning', label: 'My Learning', icon: GraduationCap },
+  ];
+
+  const navItems = isInstructor ? instructorNav : learnerNav;
+
+  const SidebarContent = () => (
+    <div className="flex flex-col justify-between h-full">
+      <div>
+        <div className="h-16 px-4 flex items-center justify-between border-b border-slate-100">
+          <Link to={isInstructor ? '/instructor/dashboard' : '/learner/catalogue'} className="flex items-center gap-2.5">
+            <div className="w-8 h-8 rounded-lg bg-[#2563eb] flex items-center justify-center text-white shadow-sm">
+              <BookOpen className="w-4 h-4" />
+            </div>
+            <span className="text-base font-bold text-[#0b1c30] tracking-tight">CourseFlow</span>
+          </Link>
+          <button
+            type="button"
+            onClick={() => setSidebarOpen(false)}
+            className="lg:hidden p-1.5 rounded-md text-slate-500 hover:bg-slate-100"
+          >
+            <X className="w-5 h-5" />
+          </button>
+        </div>
+
+        <div className="px-3 pt-3 pb-1">
+          <div className="bg-[#eff4ff] rounded-lg px-3 py-2 flex items-center gap-2">
+            <span className="w-2 h-2 rounded-full bg-[#2563eb]" />
+            <span className="text-xs font-semibold text-[#004ac6] uppercase tracking-wider">
+              {isInstructor ? 'Instructor Workspace' : 'Learner Portal'}
+            </span>
+          </div>
+        </div>
+
+        <nav className="flex flex-col gap-1 px-3 mt-3">
+          {navItems.map(({ to, label, icon: Icon, badge }) => (
+            <NavLink
+              key={to}
+              to={to}
+              onClick={() => setSidebarOpen(false)}
+              className={({ isActive }) =>
+                `flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
+                  isActive
+                    ? 'bg-[#2563eb] text-white shadow-sm'
+                    : 'text-[#434655] hover:bg-[#e5eeff] hover:text-[#0b1c30]'
+                }`
+              }
+            >
+              <div className="flex items-center gap-3">
+                <Icon className="w-4 h-4 shrink-0" />
+                <span>{label}</span>
+              </div>
+              {badge > 0 && (
+                <span className="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-[#ba1a1a] text-white text-[11px] font-semibold tabular-nums">
+                  {badge}
+                </span>
+              )}
+            </NavLink>
+          ))}
+        </nav>
+      </div>
+
+      <div className="p-3 border-t border-slate-100 flex flex-col gap-2">
+        <div className="flex items-center gap-3 px-2 py-2 rounded-lg bg-[#eff4ff]">
+          <div className="w-8 h-8 rounded-full bg-[#004ac6] text-white flex items-center justify-center text-xs font-bold shrink-0">
+            {user?.name?.charAt(0)?.toUpperCase() || 'U'}
+          </div>
+          <div className="min-w-0 flex-1">
+            <p className="text-xs font-semibold text-[#0b1c30] truncate">{user?.name}</p>
+            <p className="text-[11px] text-[#434655] truncate">{user?.email}</p>
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={handleLogout}
+          className="flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium text-[#434655] hover:bg-rose-50 hover:text-rose-600 transition-colors w-full"
+        >
+          <LogOut className="w-4 h-4" />
+          <span>Sign Out</span>
+        </button>
+      </div>
+    </div>
+  );
+
+  return (
+    <div className="min-h-screen bg-[#f8f9ff] flex">
+      {/* Desktop Sidebar */}
+      <aside className="hidden lg:block fixed left-0 top-0 h-screen w-64 bg-white border-r border-slate-200/80 z-40">
+        <SidebarContent />
+      </aside>
+
+      {/* Mobile Sidebar Drawer */}
+      {sidebarOpen && (
+        <div className="fixed inset-0 z-50 lg:hidden flex">
+          <div className="fixed inset-0 bg-slate-900/40" onClick={() => setSidebarOpen(false)} />
+          <aside className="relative w-64 max-w-[80vw] bg-white h-full z-10 shadow-xl">
+            <SidebarContent />
+          </aside>
+        </div>
+      )}
+
+      {/* Main Content */}
+      <div className="flex-1 lg:pl-64 flex flex-col min-w-0">
+        <header className="sticky top-0 z-30 h-16 bg-white/90 backdrop-blur-md border-b border-slate-200/80 px-4 sm:px-6 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-3 min-w-0">
+            <button
+              type="button"
+              onClick={() => setSidebarOpen(true)}
+              className="lg:hidden p-2 rounded-md text-slate-600 hover:bg-slate-100"
+              aria-label="Open menu"
+            >
+              <Menu className="w-5 h-5" />
+            </button>
+            <div className="flex items-center gap-2 text-sm truncate">
+              <span className="text-[#434655] hidden sm:inline">CourseFlow</span>
+              {breadcrumb && (
+                <>
+                  <span className="text-slate-300 hidden sm:inline">/</span>
+                  <span className="font-semibold text-[#0b1c30] truncate">{breadcrumb}</span>
+                </>
+              )}
+              {!breadcrumb && title && (
+                <span className="font-semibold text-[#0b1c30] truncate">{title}</span>
+              )}
+            </div>
+          </div>
+
+          <div className="flex items-center gap-3">
+            {isInstructor && (
+              <Link
+                to="/instructor/courses/new"
+                className="h-9 px-3.5 rounded-lg bg-[#2563eb] hover:bg-[#1d4ed8] text-white text-sm font-semibold inline-flex items-center gap-1.5 shadow-sm transition-colors"
+              >
+                <Plus className="w-4 h-4" />
+                <span className="hidden sm:inline">New Course</span>
+              </Link>
+            )}
+          </div>
+        </header>
+
+        <main className="flex-1 p-4 sm:p-6 max-w-[1440px] w-full mx-auto">
+          {children}
+        </main>
+      </div>
+    </div>
+  );
+}
