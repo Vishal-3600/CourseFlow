@@ -2,6 +2,8 @@ package com.courseflow.controller;
 
 import com.courseflow.dto.CourseRequest;
 import com.courseflow.dto.CourseResponse;
+import com.courseflow.dto.PagedResponse;
+import com.courseflow.entity.CourseStatus;
 import com.courseflow.security.CustomUserDetails;
 import com.courseflow.service.CourseService;
 import jakarta.validation.Valid;
@@ -19,6 +21,22 @@ public class CourseController {
 
     public CourseController(CourseService courseService) {
         this.courseService = courseService;
+    }
+
+    @GetMapping
+    public ResponseEntity<PagedResponse<CourseResponse>> list(
+            @RequestParam(required = false) String search,
+            @RequestParam(required = false) String category,
+            @RequestParam(required = false) CourseStatus status,
+            @RequestParam(required = false) Long instructorId,
+            @RequestParam(required = false, defaultValue = "createdAt") String sortBy,
+            @RequestParam(required = false, defaultValue = "desc") String sortDir,
+            @RequestParam(required = false, defaultValue = "0") int page,
+            @RequestParam(required = false, defaultValue = "10") int size,
+            @AuthenticationPrincipal CustomUserDetails user) {
+        return ResponseEntity.ok(courseService.listCourses(
+                search, category, status, instructorId, sortBy, sortDir, page, size,
+                user.getId(), user.getRole()));
     }
 
     @PostMapping

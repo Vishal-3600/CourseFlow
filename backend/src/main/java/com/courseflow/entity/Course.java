@@ -1,6 +1,7 @@
 package com.courseflow.entity;
 
 import jakarta.persistence.*;
+import org.hibernate.annotations.Formula;
 import java.time.Instant;
 
 @Entity
@@ -33,6 +34,9 @@ public class Course {
 
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
+
+    @Formula("(SELECT COUNT(e.id) FROM enrollments e WHERE e.course_id = id)")
+    private long enrollmentCount;
 
     public Course() {
     }
@@ -124,5 +128,9 @@ public class Course {
 
     public void setUpdatedAt(Instant updatedAt) {
         this.updatedAt = updatedAt;
+    }
+
+    public long getEnrollmentCount() {
+        return enrollmentCount;
     }
 }

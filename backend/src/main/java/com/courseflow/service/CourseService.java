@@ -2,16 +2,29 @@ package com.courseflow.service;
 
 import com.courseflow.dto.CourseRequest;
 import com.courseflow.dto.CourseResponse;
+import com.courseflow.dto.PagedResponse;
 import com.courseflow.entity.*;
 import com.courseflow.exception.BusinessRuleException;
 import com.courseflow.exception.ResourceNotFoundException;
 import com.courseflow.repository.*;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
+
 @Service
 public class CourseService {
+
+    private static final Set<String> ALLOWED_SORT_FIELDS = Set.of("title", "createdAt", "enrollmentCount");
 
     private final CourseRepository courseRepository;
     private final LessonRepository lessonRepository;
@@ -76,6 +89,77 @@ public class CourseService {
         }
 
         return toResponse(course);
+    }
+
+    @Transactional(readOnly = true)
+    public PagedResponse<CourseResponse> listCourses(String search,
+                                                     String category,
+                                                     CourseStatus status,
+                                                     Long instructorId,
+                                                     String sortBy,
+                                                     String sortDir,
+                                                     int page,
+                                                     int size,
+                                                     Long currentUserId,
+                                                     Role currentUserRole) {
+        String resolvedSortBy = (sortBy == null || sortBy.isBlank()) ? "createdAt" : sortBy.trim();
+        if (!ALLOWED_SORT_FIELDS.contains(resolvedSortBy)) {
+            throw new BusinessRuleException("Invalid sort field. Allowed: title, createdAt, enrollmentCount.");
+        }
+
+        Sort.Direction direction;
+        if (sortDir == null || sortDir.isBlank()) {
+            direction = Sort.Direction.DESC;
+        } else if ("asc".equalsIgnoreCase(sortDir.trim())) {
+            direction = Sort.Direction.ASC;
+        } else if ("desc".equalsIgnoreCase(sortDir.trim())) {
+            direction = Sort.Direction.DESC;
+        } else {
+            throw new BusinessRuleException("Invalid sort direction. Allowed: asc, desc.");
+        }
+
+        int safePage = Math.max(0, page);
+        int safeSize = Math.min(50, Math.max(1, size));
+        Pageable pageable = PageRequest.of(safePage, safeSize, Sort.by(direction, resolvedSortBy));
+
+        // Role-aware visibility enforcement:
+        // Learners see PUBLISHED courses only; Instructors see all statuses only for courses they own.
+        CourseStatus effectiveStatus = (currentUserRole == Role.LEARNER) ? CourseStatus.PUBLISHED : status;
+        Long effectiveInstructorId = (currentUserRole == Role.INSTRUCTOR) ? currentUserId : instructorId;
+
+        Specification<Course> spec = CourseSpecification.withFilters(
+                search, category, effectiveStatus, effectiveInstructorId);
+        Page<Course> coursePage = courseRepository.findAll(spec, pageable);
+
+        List<Course> courses = coursePage.getContent();
+        if (courses.isEmpty()) {
+            return new PagedResponse<>(List.of(), coursePage.getNumber(), coursePage.getSize(),
+                    coursePage.getTotalElements(), coursePage.getTotalPages());
+        }
+
+        List<Long> courseIds = courses.stream().map(Course::getId).toList();
+        Map<Long, Long> lessonCounts = toCountMap(lessonRepository.countActiveLessonsByCourseIds(courseIds));
+        Map<Long, Long> enrollmentCounts = toCountMap(enrollmentRepository.countEnrollmentsByCourseIds(courseIds));
+
+        List<CourseResponse> content = courses.stream()
+                .map(c -> CourseResponse.from(
+                        c,
+                        lessonCounts.getOrDefault(c.getId(), 0L),
+                        enrollmentCounts.getOrDefault(c.getId(), 0L)))
+                .toList();
+
+        return new PagedResponse<>(content, coursePage.getNumber(), coursePage.getSize(),
+                coursePage.getTotalElements(), coursePage.getTotalPages());
+    }
+
+    private Map<Long, Long> toCountMap(List<Object[]> rows) {
+        if (rows == null || rows.isEmpty()) {
+            return Map.of();
+        }
+        return rows.stream().collect(Collectors.toMap(
+                row -> (Long) row[0],
+                row -> ((Number) row[1]).longValue()
+        ));
     }
 
     @Transactional(readOnly = true)
