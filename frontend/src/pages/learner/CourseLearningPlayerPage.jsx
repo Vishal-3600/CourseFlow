@@ -13,6 +13,8 @@ import {
   ClipboardList,
   Upload,
   Download,
+  ChevronRight,
+  ChevronLeft,
 } from 'lucide-react';
 import AppLayout from '../../components/AppLayout';
 import StatusBadge from '../../components/StatusBadge';
@@ -26,6 +28,10 @@ export default function CourseLearningPlayerPage() {
   const [selectedLesson, setSelectedLesson] = useState(null);
   const [comments, setComments] = useState([]);
   const [commentText, setCommentText] = useState('');
+
+  // Distraction-free layout controls
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [lessonsHidden, setLessonsHidden] = useState(false);
 
   // Submissions keyed by lessonId (only the logged-in learner's own submissions)
   const [submissionsByLesson, setSubmissionsByLesson] = useState({});
@@ -180,7 +186,11 @@ export default function CourseLearningPlayerPage() {
   const currentSubmission = selectedLesson ? submissionsByLesson[selectedLesson.id] : null;
 
   return (
-    <AppLayout breadcrumb={course?.title || 'Learning Player'}>
+    <AppLayout
+      breadcrumb={course?.title || 'Learning Player'}
+      sidebarCollapsed={sidebarCollapsed}
+      onToggleSidebar={setSidebarCollapsed}
+    >
       <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
         <Link
           to="/learner/my-learning"
@@ -190,14 +200,38 @@ export default function CourseLearningPlayerPage() {
           <span>Back to My Learning</span>
         </Link>
 
-        {enrollment && (
-          <div className="flex items-center gap-3">
-            <StatusBadge status={enrollment.progressStatus} />
-            <span className="text-xs font-semibold text-[#0b1c30] tabular-nums">
-              {enrollment.completedLessons} / {enrollment.totalLessons} lessons completed
-            </span>
-          </div>
-        )}
+        <div className="flex items-center gap-3">
+          {enrollment && (
+            <>
+              <StatusBadge status={enrollment.progressStatus} />
+              <span className="text-xs font-semibold text-[#0b1c30] tabular-nums">
+                {enrollment.completedLessons} / {enrollment.totalLessons} lessons completed
+              </span>
+            </>
+          )}
+
+          {/* Arrow button to hide/show Course Lessons on the right */}
+          {enrollment && (
+            <button
+              type="button"
+              onClick={() => setLessonsHidden((prev) => !prev)}
+              title={lessonsHidden ? 'Show Course Lessons' : 'Hide Course Lessons'}
+              className="h-8 px-2.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-[#0b1c30] inline-flex items-center gap-1 shadow-sm transition-colors"
+            >
+              {lessonsHidden ? (
+                <>
+                  <ChevronLeft className="w-4 h-4 text-[#004ac6]" />
+                  <span>Show Lessons</span>
+                </>
+              ) : (
+                <>
+                  <span>Hide Lessons</span>
+                  <ChevronRight className="w-4 h-4 text-[#004ac6]" />
+                </>
+              )}
+            </button>
+          )}
+        </div>
       </div>
 
       {error && (
@@ -218,49 +252,9 @@ export default function CourseLearningPlayerPage() {
           </Link>
         </div>
       ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          {/* Lesson Navigation Sidebar */}
-          <div className="lg:col-span-4 bg-white rounded-xl border border-slate-200/80 shadow-sm p-4 h-fit">
-            <h2 className="text-sm font-bold text-[#0b1c30] mb-3">Course Lessons</h2>
-            <div className="flex flex-col gap-1.5">
-              {lessons.map((lesson, idx) => {
-                const done = isCompleted(lesson.id);
-                const active = selectedLesson?.id === lesson.id;
-                const submitted = Boolean(submissionsByLesson[lesson.id]);
-                return (
-                  <button
-                    key={lesson.id}
-                    type="button"
-                    onClick={() => handleStartLesson(lesson)}
-                    className={`w-full text-left px-3 py-2.5 rounded-lg flex items-center gap-3 transition-colors ${
-                      active
-                        ? 'bg-[#eff4ff] border border-[#2563eb]/30 text-[#004ac6]'
-                        : 'hover:bg-slate-50 text-[#0b1c30]'
-                    }`}
-                  >
-                    {done ? (
-                      <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                    ) : (
-                      <Circle className="w-4 h-4 text-slate-300 shrink-0" />
-                    )}
-                    <div className="min-w-0 flex-1">
-                      <p className="text-xs font-semibold truncate">
-                        {idx + 1}. {lesson.title}
-                      </p>
-                      {submitted && (
-                        <span className="text-[10px] font-semibold text-emerald-600">
-                          Assignment Submitted
-                        </span>
-                      )}
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Main Reading Canvas, Media, Assignment & Discussion */}
-          <div className="lg:col-span-8 flex flex-col gap-6">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          {/* LEFT SIDE: Video, PDF, Lesson Content, Assignment & Discussion */}
+          <div className={`${lessonsHidden ? 'lg:col-span-12' : 'lg:col-span-8'} flex flex-col gap-6 transition-all duration-200`}>
             {enrollment.progressStatus === 'COMPLETED' && (
               <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center gap-3">
                 <Award className="w-6 h-6 text-emerald-600 shrink-0" />
@@ -282,13 +276,17 @@ export default function CourseLearningPlayerPage() {
                   <h1 className="mt-1 text-2xl font-bold text-[#0b1c30]">{selectedLesson.title}</h1>
                 </div>
 
-                {/* Video Player */}
+                {/* Video Player — clicking or playing collapses the left sidebar to icons only */}
                 {selectedLesson.videoUrl && (
-                  <div className="rounded-xl overflow-hidden bg-black border border-slate-200">
+                  <div
+                    onClick={() => setSidebarCollapsed(true)}
+                    className="rounded-xl overflow-hidden bg-black border border-slate-200"
+                  >
                     <video
                       controls
+                      onPlay={() => setSidebarCollapsed(true)}
                       src={resolveMediaUrl(selectedLesson.videoUrl)}
-                      className="w-full max-h-[420px]"
+                      className="w-full max-h-[540px]"
                     />
                   </div>
                 )}
@@ -492,6 +490,58 @@ export default function CourseLearningPlayerPage() {
               )}
             </div>
           </div>
+
+          {/* RIGHT SIDE: Course Lessons Panel (hideable via arrow button) */}
+          {!lessonsHidden && (
+            <div className="lg:col-span-4 bg-white rounded-xl border border-slate-200/80 shadow-sm p-4 h-fit lg:sticky lg:top-20">
+              <div className="flex items-center justify-between mb-3">
+                <h2 className="text-sm font-bold text-[#0b1c30]">Course Lessons</h2>
+                <button
+                  type="button"
+                  onClick={() => setLessonsHidden(true)}
+                  title="Hide Course Lessons"
+                  className="p-1 rounded-md text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors"
+                >
+                  <ChevronRight className="w-4 h-4" />
+                </button>
+              </div>
+              <div className="flex flex-col gap-1.5">
+                {lessons.map((lesson, idx) => {
+                  const done = isCompleted(lesson.id);
+                  const active = selectedLesson?.id === lesson.id;
+                  const submitted = Boolean(submissionsByLesson[lesson.id]);
+                  return (
+                    <button
+                      key={lesson.id}
+                      type="button"
+                      onClick={() => handleStartLesson(lesson)}
+                      className={`w-full text-left px-3 py-2.5 rounded-lg flex items-center gap-3 transition-colors ${
+                        active
+                          ? 'bg-[#eff4ff] border border-[#2563eb]/30 text-[#004ac6]'
+                          : 'hover:bg-slate-50 text-[#0b1c30]'
+                      }`}
+                    >
+                      {done ? (
+                        <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+                      ) : (
+                        <Circle className="w-4 h-4 text-slate-300 shrink-0" />
+                      )}
+                      <div className="min-w-0 flex-1">
+                        <p className="text-xs font-semibold truncate">
+                          {idx + 1}. {lesson.title}
+                        </p>
+                        {submitted && (
+                          <span className="text-[10px] font-semibold text-emerald-600">
+                            Assignment Submitted
+                          </span>
+                        )}
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
         </div>
       )}
     </AppLayout>
