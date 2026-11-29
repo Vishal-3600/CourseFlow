@@ -12,6 +12,7 @@ import {
   Menu,
   X,
   Plus,
+  Shield,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import api from '../api/client';
@@ -43,6 +44,7 @@ export default function AppLayout({ children, title, breadcrumb }) {
     { to: '/instructor/enrollments', label: 'Enrollments', icon: UserPlus },
     { to: '/instructor/alerts', label: 'Inactivity Alerts', icon: AlertTriangle, badge: alertCount },
     { to: '/instructor/activity', label: 'Activity History', icon: History },
+    { to: '/instructor/instructors', label: 'Instructors', icon: Shield },
   ];
 
   const learnerNav = [

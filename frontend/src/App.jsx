@@ -13,6 +13,7 @@ import InstructorCourseDetailPage from './pages/instructor/InstructorCourseDetai
 import EnrollmentsProvisioningPage from './pages/instructor/EnrollmentsProvisioningPage';
 import InactivityAlertsPage from './pages/instructor/InactivityAlertsPage';
 import ActivityHistoryPage from './pages/instructor/ActivityHistoryPage';
+import InstructorsPage from './pages/instructor/InstructorsPage';
 
 import CourseCataloguePage from './pages/learner/CourseCataloguePage';
 import MyLearningPage from './pages/learner/MyLearningPage';
@@ -89,6 +90,14 @@ function App() {
             element={
               <ProtectedRoute allowedRoles={['INSTRUCTOR']}>
                 <ActivityHistoryPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/instructor/instructors"
+            element={
+              <ProtectedRoute allowedRoles={['INSTRUCTOR']}>
+                <InstructorsPage />
               </ProtectedRoute>
             }
           />
