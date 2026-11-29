@@ -77,11 +77,20 @@ public class SecurityConfig {
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration config = new CorsConfiguration();
-        List<String> origins = Arrays.stream(allowedOrigins.split(","))
-                .map(String::trim)
-                .filter(s -> !s.isEmpty())
-                .toList();
-        config.setAllowedOrigins(origins);
+        java.util.LinkedHashSet<String> origins = new java.util.LinkedHashSet<>(
+                Arrays.stream(allowedOrigins.split(","))
+                        .map(String::trim)
+                        .filter(s -> !s.isEmpty())
+                        .toList()
+        );
+        // Allow common local Vite dev ports/hosts when running locally
+        if (origins.stream().anyMatch(o -> o.contains("localhost") || o.contains("127.0.0.1"))) {
+            origins.add("http://localhost:5173");
+            origins.add("http://localhost:5174");
+            origins.add("http://127.0.0.1:5173");
+            origins.add("http://127.0.0.1:5174");
+        }
+        config.setAllowedOrigins(new java.util.ArrayList<>(origins));
         config.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
         config.setAllowedHeaders(List.of("Authorization", "Content-Type"));
         config.setAllowCredentials(true);
