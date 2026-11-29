@@ -21,6 +21,18 @@ public class Lesson {
     @Column(nullable = false, columnDefinition = "TEXT")
     private String content;
 
+    @Column(name = "video_url", length = 500)
+    private String videoUrl;
+
+    @Column(name = "pdf_url", length = 500)
+    private String pdfUrl;
+
+    @Column(name = "assignment_title", length = 200)
+    private String assignmentTitle;
+
+    @Column(name = "assignment_description", columnDefinition = "TEXT")
+    private String assignmentDescription;
+
     @Column(nullable = false)
     private Integer position;
 
@@ -91,6 +103,38 @@ public class Lesson {
 
     public void setContent(String content) {
         this.content = content;
+    }
+
+    public String getVideoUrl() {
+        return videoUrl;
+    }
+
+    public void setVideoUrl(String videoUrl) {
+        this.videoUrl = videoUrl;
+    }
+
+    public String getPdfUrl() {
+        return pdfUrl;
+    }
+
+    public void setPdfUrl(String pdfUrl) {
+        this.pdfUrl = pdfUrl;
+    }
+
+    public String getAssignmentTitle() {
+        return assignmentTitle;
+    }
+
+    public void setAssignmentTitle(String assignmentTitle) {
+        this.assignmentTitle = assignmentTitle;
+    }
+
+    public String getAssignmentDescription() {
+        return assignmentDescription;
+    }
+
+    public void setAssignmentDescription(String assignmentDescription) {
+        this.assignmentDescription = assignmentDescription;
     }
 
     public Integer getPosition() {

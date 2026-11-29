@@ -8,10 +8,15 @@ import {
   MessageSquare,
   Send,
   Award,
+  FileText,
+  ExternalLink,
+  ClipboardList,
+  Upload,
+  Download,
 } from 'lucide-react';
 import AppLayout from '../../components/AppLayout';
 import StatusBadge from '../../components/StatusBadge';
-import api from '../../api/client';
+import api, { resolveMediaUrl } from '../../api/client';
 
 export default function CourseLearningPlayerPage() {
   const { courseId } = useParams();
@@ -21,6 +26,13 @@ export default function CourseLearningPlayerPage() {
   const [selectedLesson, setSelectedLesson] = useState(null);
   const [comments, setComments] = useState([]);
   const [commentText, setCommentText] = useState('');
+
+  // Submissions keyed by lessonId (only the logged-in learner's own submissions)
+  const [submissionsByLesson, setSubmissionsByLesson] = useState({});
+  const [submissionText, setSubmissionText] = useState('');
+  const [submissionFile, setSubmissionFile] = useState(null);
+  const [submittingAssignment, setSubmittingAssignment] = useState(false);
+  const [assignmentFeedback, setAssignmentFeedback] = useState('');
 
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -45,6 +57,15 @@ export default function CourseLearningPlayerPage() {
       setEnrollment(myEnrollment || null);
       setComments((aRes.data || []).filter((a) => a.action === 'COMMENT_ADDED'));
 
+      if (myEnrollment) {
+        const subRes = await api.get(`/enrollments/${myEnrollment.id}/submissions`);
+        const map = {};
+        (subRes.data || []).forEach((s) => {
+          map[s.lessonId] = s;
+        });
+        setSubmissionsByLesson(map);
+      }
+
       if (lessonList.length > 0) {
         setSelectedLesson((prev) => prev || lessonList[0]);
       }
@@ -64,6 +85,9 @@ export default function CourseLearningPlayerPage() {
 
   const handleStartLesson = async (lesson) => {
     setSelectedLesson(lesson);
+    setAssignmentFeedback('');
+    setSubmissionText('');
+    setSubmissionFile(null);
     if (!enrollment || enrollment.progressStatus === 'COMPLETED') return;
     setBusy(true);
     setError('');
@@ -91,6 +115,52 @@ export default function CourseLearningPlayerPage() {
     }
   };
 
+  const handleSubmitAssignment = async (e) => {
+    e.preventDefault();
+    if (!enrollment || !selectedLesson) return;
+    setSubmittingAssignment(true);
+    setError('');
+    setAssignmentFeedback('');
+    try {
+      const formData = new FormData();
+      if (submissionText.trim()) formData.append('submissionText', submissionText.trim());
+      if (submissionFile) formData.append('file', submissionFile);
+
+      const res = await api.post(
+        `/enrollments/${enrollment.id}/lessons/${selectedLesson.id}/submit`,
+        formData,
+        { headers: { 'Content-Type': 'multipart/form-data' } }
+      );
+      setSubmissionsByLesson((prev) => ({
+        ...prev,
+        [selectedLesson.id]: res.data,
+      }));
+      setSubmissionText('');
+      setSubmissionFile(null);
+      setAssignmentFeedback('Your assignment has been submitted to your instructor.');
+    } catch (err) {
+      setError(err.response?.data?.message || 'Failed to submit assignment.');
+    } finally {
+      setSubmittingAssignment(false);
+    }
+  };
+
+  const handleDownloadOwnSubmission = async (sub) => {
+    try {
+      const res = await api.get(`/submissions/${sub.id}/file`, { responseType: 'blob' });
+      const url = window.URL.createObjectURL(new Blob([res.data]));
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', sub.fileName || `submission-${sub.id}`);
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.URL.revokeObjectURL(url);
+    } catch (err) {
+      setError(err.response?.data?.message || 'Failed to download file.');
+    }
+  };
+
   const handlePostComment = async (e) => {
     e.preventDefault();
     if (!commentText.trim()) return;
@@ -106,6 +176,8 @@ export default function CourseLearningPlayerPage() {
       setPostingComment(false);
     }
   };
+
+  const currentSubmission = selectedLesson ? submissionsByLesson[selectedLesson.id] : null;
 
   return (
     <AppLayout breadcrumb={course?.title || 'Learning Player'}>
@@ -154,6 +226,7 @@ export default function CourseLearningPlayerPage() {
               {lessons.map((lesson, idx) => {
                 const done = isCompleted(lesson.id);
                 const active = selectedLesson?.id === lesson.id;
+                const submitted = Boolean(submissionsByLesson[lesson.id]);
                 return (
                   <button
                     key={lesson.id}
@@ -174,6 +247,11 @@ export default function CourseLearningPlayerPage() {
                       <p className="text-xs font-semibold truncate">
                         {idx + 1}. {lesson.title}
                       </p>
+                      {submitted && (
+                        <span className="text-[10px] font-semibold text-emerald-600">
+                          Assignment Submitted
+                        </span>
+                      )}
                     </div>
                   </button>
                 );
@@ -181,7 +259,7 @@ export default function CourseLearningPlayerPage() {
             </div>
           </div>
 
-          {/* Main Reading Canvas & Discussion */}
+          {/* Main Reading Canvas, Media, Assignment & Discussion */}
           <div className="lg:col-span-8 flex flex-col gap-6">
             {enrollment.progressStatus === 'COMPLETED' && (
               <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center gap-3">
@@ -196,17 +274,140 @@ export default function CourseLearningPlayerPage() {
             )}
 
             {selectedLesson ? (
-              <div className="bg-white rounded-xl border border-slate-200/80 shadow-sm p-6 sm:p-8">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-[#004ac6]">
-                  Lesson {lessons.findIndex((l) => l.id === selectedLesson.id) + 1} of {lessons.length}
-                </span>
-                <h1 className="mt-1 text-2xl font-bold text-[#0b1c30]">{selectedLesson.title}</h1>
+              <div className="bg-white rounded-xl border border-slate-200/80 shadow-sm p-6 sm:p-8 flex flex-col gap-6">
+                <div>
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-[#004ac6]">
+                    Lesson {lessons.findIndex((l) => l.id === selectedLesson.id) + 1} of {lessons.length}
+                  </span>
+                  <h1 className="mt-1 text-2xl font-bold text-[#0b1c30]">{selectedLesson.title}</h1>
+                </div>
 
-                <div className="mt-6 max-w-[68ch] text-sm text-[#334155] leading-relaxed whitespace-pre-wrap">
+                {/* Video Player */}
+                {selectedLesson.videoUrl && (
+                  <div className="rounded-xl overflow-hidden bg-black border border-slate-200">
+                    <video
+                      controls
+                      src={resolveMediaUrl(selectedLesson.videoUrl)}
+                      className="w-full max-h-[420px]"
+                    />
+                  </div>
+                )}
+
+                {/* PDF Resource */}
+                {selectedLesson.pdfUrl && (
+                  <div className="p-4 rounded-xl bg-[#eff4ff] border border-[#dbe1ff] flex flex-wrap items-center justify-between gap-3">
+                    <div className="flex items-center gap-2.5">
+                      <FileText className="w-5 h-5 text-[#004ac6]" />
+                      <div>
+                        <p className="text-sm font-semibold text-[#0b1c30]">Lesson PDF Material</p>
+                        <p className="text-xs text-[#434655]">Open or download the attached PDF resource.</p>
+                      </div>
+                    </div>
+                    <a
+                      href={resolveMediaUrl(selectedLesson.pdfUrl)}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="h-9 px-3.5 rounded-lg bg-[#2563eb] hover:bg-[#1d4ed8] text-white text-xs font-semibold inline-flex items-center gap-1.5"
+                    >
+                      <ExternalLink className="w-3.5 h-3.5" />
+                      <span>Open PDF</span>
+                    </a>
+                  </div>
+                )}
+
+                <div className="max-w-[68ch] text-sm text-[#334155] leading-relaxed whitespace-pre-wrap">
                   {selectedLesson.content}
                 </div>
 
-                <div className="mt-8 pt-5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                {/* Assignment Section */}
+                {selectedLesson.assignmentTitle && (
+                  <div className="p-5 rounded-xl border border-slate-200 bg-slate-50/70 flex flex-col gap-4">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex items-start gap-2.5">
+                        <ClipboardList className="w-5 h-5 text-[#004ac6] shrink-0 mt-0.5" />
+                        <div>
+                          <h2 className="text-base font-bold text-[#0b1c30]">
+                            Assignment: {selectedLesson.assignmentTitle}
+                          </h2>
+                          {selectedLesson.assignmentDescription && (
+                            <p className="mt-1 text-sm text-[#434655] whitespace-pre-wrap">
+                              {selectedLesson.assignmentDescription}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                      {currentSubmission && (
+                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold shrink-0">
+                          <CheckCircle2 className="w-3.5 h-3.5" />
+                          Submitted
+                        </span>
+                      )}
+                    </div>
+
+                    {assignmentFeedback && (
+                      <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-xs font-medium text-emerald-800">
+                        {assignmentFeedback}
+                      </div>
+                    )}
+
+                    {currentSubmission ? (
+                      <div className="p-4 rounded-lg bg-white border border-emerald-200 flex flex-col gap-2">
+                        <p className="text-xs font-semibold text-emerald-700">
+                          You submitted this assignment on {new Date(currentSubmission.submittedAt).toLocaleString()} (visible only to your instructor).
+                        </p>
+                        {currentSubmission.submissionText && (
+                          <p className="text-sm text-[#334155] bg-slate-50 p-2.5 rounded border border-slate-100 whitespace-pre-wrap">
+                            {currentSubmission.submissionText}
+                          </p>
+                        )}
+                        {currentSubmission.hasFile && (
+                          <div>
+                            <button
+                              type="button"
+                              onClick={() => handleDownloadOwnSubmission(currentSubmission)}
+                              className="h-8 px-3 rounded-md border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-[#004ac6] inline-flex items-center gap-1.5"
+                            >
+                              <Download className="w-3.5 h-3.5" />
+                              <span>Your Uploaded File: {currentSubmission.fileName}</span>
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    ) : (
+                      <form onSubmit={handleSubmitAssignment} className="flex flex-col gap-3">
+                        <textarea
+                          rows={3}
+                          value={submissionText}
+                          onChange={(e) => setSubmissionText(e.target.value)}
+                          placeholder="Write your assignment answer or notes..."
+                          className="w-full p-3 rounded-lg border border-slate-300 bg-white text-sm text-[#0b1c30] focus:border-[#2563eb] focus:outline-none"
+                        />
+                        <div className="flex flex-wrap items-center justify-between gap-3">
+                          <label className="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-medium text-[#0b1c30] cursor-pointer">
+                            <Upload className="w-3.5 h-3.5" />
+                            <span>{submissionFile ? submissionFile.name : 'Attach File (PDF, DOC, ZIP, Image)'}</span>
+                            <input
+                              type="file"
+                              accept=".pdf,.doc,.docx,.txt,.zip,.png,.jpg,.jpeg"
+                              onChange={(e) => setSubmissionFile(e.target.files?.[0] || null)}
+                              className="hidden"
+                            />
+                          </label>
+                          <button
+                            type="submit"
+                            disabled={submittingAssignment}
+                            className="h-9 px-4 rounded-lg bg-[#2563eb] hover:bg-[#1d4ed8] text-white text-xs font-semibold inline-flex items-center gap-1.5 disabled:opacity-60"
+                          >
+                            <Send className="w-3.5 h-3.5" />
+                            <span>{submittingAssignment ? 'Submitting...' : 'Submit Assignment'}</span>
+                          </button>
+                        </div>
+                      </form>
+                    )}
+                  </div>
+                )}
+
+                <div className="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
                   {enrollment.progressStatus !== 'COMPLETED' && (
                     <button
                       type="button"

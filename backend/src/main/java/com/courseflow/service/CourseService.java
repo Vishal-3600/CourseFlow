@@ -54,6 +54,7 @@ public class CourseService {
 
         Course course = new Course(instructor, request.getTitle().trim(),
                 request.getDescription().trim(), request.getCategory().trim());
+        course.setCoverImageUrl(trimOrNull(request.getCoverImageUrl()));
         course = courseRepository.save(course);
 
         activityLogRepository.save(new CourseActivityLog(course, instructor,
@@ -79,6 +80,11 @@ public class CourseService {
         if (!course.getCategory().equals(request.getCategory().trim())) {
             changes.append("category: '").append(course.getCategory()).append("' -> '").append(request.getCategory().trim()).append("'; ");
             course.setCategory(request.getCategory().trim());
+        }
+        String nextCover = trimOrNull(request.getCoverImageUrl());
+        if (!java.util.Objects.equals(course.getCoverImageUrl(), nextCover)) {
+            changes.append("cover image updated; ");
+            course.setCoverImageUrl(nextCover);
         }
 
         course = courseRepository.save(course);
@@ -242,6 +248,11 @@ public class CourseService {
     public Course getOwnedCourse(Long courseId, Long instructorId) {
         return courseRepository.findByIdAndInstructorId(courseId, instructorId)
                 .orElseThrow(() -> new ResourceNotFoundException("Course not found or you are not the owner."));
+    }
+
+    private String trimOrNull(String val) {
+        if (val == null || val.isBlank()) return null;
+        return val.trim();
     }
 
     private CourseResponse toResponse(Course course) {

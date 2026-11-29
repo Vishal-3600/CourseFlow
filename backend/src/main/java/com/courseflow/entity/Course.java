@@ -25,6 +25,9 @@ public class Course {
     @Column(nullable = false, length = 100)
     private String category;
 
+    @Column(name = "cover_image_url", length = 500)
+    private String coverImageUrl;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
     private CourseStatus status = CourseStatus.DRAFT;
@@ -104,6 +107,14 @@ public class Course {
 
     public void setCategory(String category) {
         this.category = category;
+    }
+
+    public String getCoverImageUrl() {
+        return coverImageUrl;
+    }
+
+    public void setCoverImageUrl(String coverImageUrl) {
+        this.coverImageUrl = coverImageUrl;
     }
 
     public CourseStatus getStatus() {

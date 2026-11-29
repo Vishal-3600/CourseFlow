@@ -54,6 +54,10 @@ public class LessonService {
 
         Lesson lesson = new Lesson(course, request.getTitle().trim(),
                 request.getContent().trim(), position);
+        lesson.setVideoUrl(trimOrNull(request.getVideoUrl()));
+        lesson.setPdfUrl(trimOrNull(request.getPdfUrl()));
+        lesson.setAssignmentTitle(trimOrNull(request.getAssignmentTitle()));
+        lesson.setAssignmentDescription(trimOrNull(request.getAssignmentDescription()));
         lesson = lessonRepository.save(lesson);
 
         activityLogRepository.save(new CourseActivityLog(course, course.getInstructor(),
@@ -77,6 +81,24 @@ public class LessonService {
         if (!lesson.getContent().equals(request.getContent().trim())) {
             changes.append("content updated; ");
             lesson.setContent(request.getContent().trim());
+        }
+        String nextVideo = trimOrNull(request.getVideoUrl());
+        if (!Objects.equals(lesson.getVideoUrl(), nextVideo)) {
+            changes.append("video updated; ");
+            lesson.setVideoUrl(nextVideo);
+        }
+        String nextPdf = trimOrNull(request.getPdfUrl());
+        if (!Objects.equals(lesson.getPdfUrl(), nextPdf)) {
+            changes.append("pdf updated; ");
+            lesson.setPdfUrl(nextPdf);
+        }
+        String nextAssignTitle = trimOrNull(request.getAssignmentTitle());
+        String nextAssignDesc = trimOrNull(request.getAssignmentDescription());
+        if (!Objects.equals(lesson.getAssignmentTitle(), nextAssignTitle)
+                || !Objects.equals(lesson.getAssignmentDescription(), nextAssignDesc)) {
+            changes.append("assignment updated; ");
+            lesson.setAssignmentTitle(nextAssignTitle);
+            lesson.setAssignmentDescription(nextAssignDesc);
         }
 
         lesson = lessonRepository.save(lesson);
@@ -136,5 +158,10 @@ public class LessonService {
         activityLogRepository.save(new CourseActivityLog(course, course.getInstructor(),
                 ActivityAction.LESSON_REMOVED,
                 "Lesson removed: '" + lesson.getTitle() + "'"));
+    }
+
+    private String trimOrNull(String val) {
+        if (val == null || val.isBlank()) return null;
+        return val.trim();
     }
 }

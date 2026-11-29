@@ -10,6 +10,7 @@ public class CourseResponse {
     private String title;
     private String description;
     private String category;
+    private String coverImageUrl;
     private CourseStatus status;
     private Long instructorId;
     private String instructorName;
@@ -26,6 +27,7 @@ public class CourseResponse {
         r.title = course.getTitle();
         r.description = course.getDescription();
         r.category = course.getCategory();
+        r.coverImageUrl = course.getCoverImageUrl();
         r.status = course.getStatus();
         r.instructorId = course.getInstructor().getId();
         r.instructorName = course.getInstructor().getName();
@@ -40,6 +42,7 @@ public class CourseResponse {
     public String getTitle() { return title; }
     public String getDescription() { return description; }
     public String getCategory() { return category; }
+    public String getCoverImageUrl() { return coverImageUrl; }
     public CourseStatus getStatus() { return status; }
     public Long getInstructorId() { return instructorId; }
     public String getInstructorName() { return instructorName; }

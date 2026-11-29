@@ -16,6 +16,9 @@ public class CourseRequest {
     @Size(max = 100, message = "Category must be at most 100 characters.")
     private String category;
 
+    @Size(max = 500, message = "Cover image URL must be at most 500 characters.")
+    private String coverImageUrl;
+
     public CourseRequest() {}
 
     public CourseRequest(String title, String description, String category) {
@@ -30,4 +33,6 @@ public class CourseRequest {
     public void setDescription(String description) { this.description = description; }
     public String getCategory() { return category; }
     public void setCategory(String category) { this.category = category; }
+    public String getCoverImageUrl() { return coverImageUrl; }
+    public void setCoverImageUrl(String coverImageUrl) { this.coverImageUrl = coverImageUrl; }
 }

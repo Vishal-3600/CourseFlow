@@ -31,3 +31,7 @@ npm-debug.log*
 
 # Stitch designs (reference only)
 stitch-designs/
+
+# Uploaded media files
+uploads/
+backend/uploads/

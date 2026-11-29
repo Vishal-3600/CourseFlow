@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Search, BookOpen, Users, ChevronLeft, ChevronRight, ArrowRight, CheckCircle2 } from 'lucide-react';
 import AppLayout from '../../components/AppLayout';
-import api from '../../api/client';
+import api, { resolveMediaUrl } from '../../api/client';
 
 export default function CourseCataloguePage() {
   const navigate = useNavigate();
@@ -151,27 +151,36 @@ export default function CourseCataloguePage() {
             return (
               <div
                 key={course.id}
-                className="bg-white rounded-xl border border-slate-200/80 shadow-sm hover:shadow-md transition-shadow p-5 flex flex-col justify-between"
+                className="bg-white rounded-xl border border-slate-200/80 shadow-sm hover:shadow-md transition-shadow overflow-hidden flex flex-col justify-between"
               >
                 <div>
-                  <div className="flex items-center justify-between gap-2 mb-2">
-                    <span className="px-2.5 py-0.5 rounded-full bg-[#eff4ff] text-[#004ac6] text-[11px] font-semibold">
-                      {course.category}
-                    </span>
-                    {enrollment && (
-                      <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-600">
-                        <CheckCircle2 className="w-3.5 h-3.5" />
-                        Enrolled
+                  {course.coverImageUrl && (
+                    <img
+                      src={resolveMediaUrl(course.coverImageUrl)}
+                      alt={course.title}
+                      className="w-full h-40 object-cover border-b border-slate-100"
+                    />
+                  )}
+                  <div className="p-5 pb-0">
+                    <div className="flex items-center justify-between gap-2 mb-2">
+                      <span className="px-2.5 py-0.5 rounded-full bg-[#eff4ff] text-[#004ac6] text-[11px] font-semibold">
+                        {course.category}
                       </span>
-                    )}
+                      {enrollment && (
+                        <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-600">
+                          <CheckCircle2 className="w-3.5 h-3.5" />
+                          Enrolled
+                        </span>
+                      )}
+                    </div>
+                    <h2 className="text-base font-bold text-[#0b1c30]">{course.title}</h2>
+                    <p className="mt-1.5 text-xs text-[#434655] line-clamp-3 leading-relaxed">
+                      {course.description}
+                    </p>
                   </div>
-                  <h2 className="text-base font-bold text-[#0b1c30]">{course.title}</h2>
-                  <p className="mt-1.5 text-xs text-[#434655] line-clamp-3 leading-relaxed">
-                    {course.description}
-                  </p>
                 </div>
 
-                <div className="mt-5 pt-4 border-t border-slate-100">
+                <div className="p-5 pt-4 mt-4 border-t border-slate-100">
                   <div className="flex items-center justify-between text-xs text-[#4d556b] mb-3">
                     <span>By {course.instructorName}</span>
                     <span className="flex items-center gap-3 tabular-nums">
