@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import ProtectedRoute from './components/ProtectedRoute';
@@ -20,6 +21,18 @@ import MyLearningPage from './pages/learner/MyLearningPage';
 import CourseLearningPlayerPage from './pages/learner/CourseLearningPlayerPage';
 
 function App() {
+  useEffect(() => {
+    const onPointerMove = (e) => {
+      const card = e.target.closest?.('.liquid');
+      if (!card) return;
+      const rect = card.getBoundingClientRect();
+      card.style.setProperty('--x', `${e.clientX - rect.left}px`);
+      card.style.setProperty('--y', `${e.clientY - rect.top}px`);
+    };
+    document.addEventListener('pointermove', onPointerMove);
+    return () => document.removeEventListener('pointermove', onPointerMove);
+  }, []);
+
   return (
     <AuthProvider>
       <BrowserRouter>

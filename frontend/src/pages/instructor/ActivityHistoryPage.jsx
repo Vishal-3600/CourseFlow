@@ -70,13 +70,13 @@ export default function ActivityHistoryPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-2xl font-bold text-[#0b1c30] tracking-tight">Immutable Activity History</h1>
-            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#eff4ff] text-[#004ac6] text-[11px] font-semibold">
+            <h1 className="text-3xl font-extrabold text-[#182230] tracking-[-0.04em]">Immutable Activity History</h1>
+            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#e8efff] text-[#245bd6] text-[11px] font-semibold">
               <ShieldCheck className="w-3 h-3" />
               Append-Only
             </span>
           </div>
-          <p className="text-sm text-[#434655] mt-1">
+          <p className="text-sm text-[#64748b] mt-1">
             Audit trail of course changes, lifecycle transitions, lesson updates, and comments.
           </p>
         </div>
@@ -84,7 +84,7 @@ export default function ActivityHistoryPage() {
         <select
           value={selectedCourseId}
           onChange={(e) => handleCourseChange(e.target.value)}
-          className="h-9 px-3 rounded-lg border border-slate-300 bg-white text-sm text-[#0b1c30] font-medium"
+          className="h-10 px-3.5 rounded-[13px] border border-[#c7d0de] bg-[#f7f9fc] text-sm text-[#182230] font-medium outline-none"
         >
           {courses.map((c) => (
             <option key={c.id} value={c.id}>{c.title}</option>
@@ -93,13 +93,13 @@ export default function ActivityHistoryPage() {
       </div>
 
       {error && (
-        <div className="mb-4 p-3.5 rounded-lg bg-rose-50 border border-rose-200 text-sm text-rose-700">
+        <div className="mb-4 p-3.5 rounded-[14px] bg-rose-50 border border-rose-200 text-sm text-rose-700">
           {error}
         </div>
       )}
 
       {/* Add Comment */}
-      <div className="bg-white rounded-xl border border-slate-200/80 shadow-sm p-5 mb-6">
+      <div className="glass p-5 mb-6">
         <form onSubmit={handleAddComment} className="flex flex-col sm:flex-row gap-3">
           <div className="relative flex-1">
             <MessageSquare className="w-4 h-4 text-[#737686] absolute left-3 top-3 pointer-events-none" />
@@ -125,7 +125,7 @@ export default function ActivityHistoryPage() {
       </div>
 
       {/* Activity Timeline */}
-      <div className="bg-white rounded-xl border border-slate-200/80 shadow-sm p-5">
+      <div className="glass p-5">
         {loading ? (
           <p className="py-8 text-center text-sm text-[#434655]">Loading activity log...</p>
         ) : logs.length === 0 ? (

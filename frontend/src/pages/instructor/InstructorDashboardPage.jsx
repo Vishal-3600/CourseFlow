@@ -73,31 +73,25 @@ export default function InstructorDashboardPage() {
 
   return (
     <AppLayout breadcrumb="Dashboard">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+      <div className="glass p-6 sm:p-7 mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-[#f8faff]/90">
         <div>
-          <p className="text-[11px] font-bold uppercase tracking-wider text-[#004ac6]">
-            Workspace Ops • Live Telemetry
+          <p className="text-[11px] font-bold uppercase tracking-[1.8px] text-[#245bd6]">
+            WORKSPACE OPS • LIVE TELEMETRY
           </p>
-          <h1 className="text-2xl font-bold text-[#0b1c30] tracking-tight mt-0.5">
+          <h1 className="text-3xl font-extrabold text-[#182230] tracking-[-0.04em] mt-1">
             Instructor Dashboard
           </h1>
-          <p className="text-sm text-[#434655] mt-1">
+          <p className="text-sm text-[#64748b] mt-1">
             Overview of course adoption, learner progress distribution, and completions (UTC).
           </p>
         </div>
 
         <div className="flex items-center gap-3">
-          <Link
-            to="/instructor/alerts"
-            className="h-9 px-3.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-sm font-medium text-[#0b1c30] inline-flex items-center gap-2 transition-colors"
-          >
+          <Link to="/instructor/alerts" className="forma-btn !py-2 !px-3.5 text-xs">
             <AlertTriangle className="w-4 h-4 text-rose-500" />
             <span>Inactivity Alerts</span>
           </Link>
-          <Link
-            to="/instructor/courses/new"
-            className="h-9 px-4 rounded-lg bg-[#2563eb] hover:bg-[#1d4ed8] text-white text-sm font-semibold inline-flex items-center gap-1.5 shadow-sm transition-colors"
-          >
+          <Link to="/instructor/courses/new" className="forma-btn-primary !py-2 !px-4 text-xs">
             <Plus className="w-4 h-4" />
             <span>Create Course</span>
           </Link>
@@ -105,7 +99,7 @@ export default function InstructorDashboardPage() {
       </div>
 
       {error && (
-        <div className="mb-6 p-4 rounded-xl bg-rose-50 border border-rose-200 text-sm text-rose-700">
+        <div className="mb-6 p-4 rounded-[16px] bg-rose-50 border border-rose-200 text-sm text-rose-700">
           {error}
         </div>
       )}
@@ -113,96 +107,88 @@ export default function InstructorDashboardPage() {
       {loading ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-6">
           {[1, 2, 3, 4].map((i) => (
-            <div key={i} className="h-28 bg-white rounded-xl border border-slate-200 animate-pulse p-5" />
+            <div key={i} className="h-28 glass animate-pulse p-5" />
           ))}
         </div>
       ) : (
         <>
           {/* 4 KPI Cards */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-6">
-            <div className="bg-white rounded-xl border border-slate-200/80 p-5 shadow-sm">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+            <div className="glass liquid p-5">
               <div className="flex items-start justify-between">
                 <div>
-                  <span className="text-[11px] font-semibold uppercase tracking-wider text-[#4d556b]">
-                    Total Learners
-                  </span>
-                  <div className="mt-1 text-3xl font-bold text-[#0b1c30] tabular-nums">
+                  <span className="text-xs font-medium text-[#64748b]">Total Learners</span>
+                  <div className="mt-2 text-3xl font-extrabold text-[#182230] tracking-[-0.04em] tabular-nums">
                     {summary?.totalLearners ?? 0}
                   </div>
                 </div>
-                <div className="w-10 h-10 rounded-lg bg-[#eff4ff] flex items-center justify-center text-[#004ac6]">
+                <div className="w-10 h-10 rounded-[12px] bg-[#e7edfa] flex items-center justify-center text-[#245bd6]">
                   <Users className="w-5 h-5" />
                 </div>
               </div>
-              <p className="mt-3 text-xs text-[#4d556b]">Registered learner accounts</p>
+              <p className="mt-2 text-xs text-[#64748b]">Registered learner accounts</p>
             </div>
 
-            <div className="bg-white rounded-xl border border-slate-200/80 p-5 shadow-sm">
+            <div className="glass liquid p-5">
               <div className="flex items-start justify-between">
                 <div>
-                  <span className="text-[11px] font-semibold uppercase tracking-wider text-[#4d556b]">
-                    Published Courses
-                  </span>
-                  <div className="mt-1 text-3xl font-bold text-[#0b1c30] tabular-nums">
+                  <span className="text-xs font-medium text-[#64748b]">Published Courses</span>
+                  <div className="mt-2 text-3xl font-extrabold text-[#182230] tracking-[-0.04em] tabular-nums">
                     {summary?.publishedCourses ?? 0}
                   </div>
                 </div>
-                <div className="w-10 h-10 rounded-lg bg-[#eff4ff] flex items-center justify-center text-[#4b41e1]">
+                <div className="w-10 h-10 rounded-[12px] bg-[#e7edfa] flex items-center justify-center text-[#245bd6]">
                   <BookOpen className="w-5 h-5" />
                 </div>
               </div>
               <Link
                 to="/instructor/courses"
-                className="mt-3 text-xs font-semibold text-[#004ac6] inline-flex items-center gap-1 hover:underline"
+                className="mt-2 text-xs font-semibold text-[#245bd6] inline-flex items-center gap-1 hover:underline"
               >
                 <span>Manage catalogue</span>
                 <ArrowRight className="w-3 h-3" />
               </Link>
             </div>
 
-            <div className="bg-white rounded-xl border border-slate-200/80 p-5 shadow-sm">
+            <div className="glass liquid p-5">
               <div className="flex items-start justify-between">
                 <div>
-                  <span className="text-[11px] font-semibold uppercase tracking-wider text-[#4d556b]">
-                    Completions This Month
-                  </span>
-                  <div className="mt-1 text-3xl font-bold text-[#0b1c30] tabular-nums">
+                  <span className="text-xs font-medium text-[#64748b]">Completions This Month</span>
+                  <div className="mt-2 text-3xl font-extrabold text-[#182230] tracking-[-0.04em] tabular-nums">
                     {summary?.completionsThisMonth ?? 0}
                   </div>
                 </div>
-                <div className="w-10 h-10 rounded-lg bg-emerald-50 flex items-center justify-center text-emerald-600">
+                <div className="w-10 h-10 rounded-[12px] bg-[#dcf5e6] flex items-center justify-center text-[#168447]">
                   <CheckCircle2 className="w-5 h-5" />
                 </div>
               </div>
-              <p className="mt-3 text-xs text-[#4d556b]">UTC calendar month</p>
+              <p className="mt-2 text-xs text-[#64748b]">UTC calendar month</p>
             </div>
 
-            <div className="bg-white rounded-xl border border-slate-200/80 p-5 shadow-sm">
+            <div className="glass liquid p-5">
               <div className="flex items-start justify-between">
                 <div>
-                  <span className="text-[11px] font-semibold uppercase tracking-wider text-[#4d556b]">
-                    Learners In Progress
-                  </span>
-                  <div className="mt-1 text-3xl font-bold text-[#0b1c30] tabular-nums">
+                  <span className="text-xs font-medium text-[#64748b]">Learners In Progress</span>
+                  <div className="mt-2 text-3xl font-extrabold text-[#182230] tracking-[-0.04em] tabular-nums">
                     {summary?.inProgressLearners ?? 0}
                   </div>
                 </div>
-                <div className="w-10 h-10 rounded-lg bg-amber-50 flex items-center justify-center text-amber-600">
+                <div className="w-10 h-10 rounded-[12px] bg-amber-100 flex items-center justify-center text-amber-700">
                   <Clock className="w-5 h-5" />
                 </div>
               </div>
-              <p className="mt-3 text-xs text-[#4d556b]">Active course enrollments</p>
+              <p className="mt-2 text-xs text-[#64748b]">Active course enrollments</p>
             </div>
           </div>
 
           {/* Charts Grid */}
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 mb-6">
             {/* Completions Last 8 Weeks */}
-            <div className="lg:col-span-2 bg-white rounded-xl border border-slate-200/80 p-5 shadow-sm">
+            <div className="lg:col-span-2 glass p-6">
               <div className="flex items-center justify-between mb-4">
                 <div>
-                  <h2 className="text-base font-semibold text-[#0b1c30]">Completions Over Last 8 Weeks</h2>
-                  <p className="text-xs text-[#4d556b]">Weekly course completions (Monday-aligned UTC)</p>
+                  <h2 className="text-base font-bold text-[#182230]">Completions Over Last 8 Weeks</h2>
+                  <p className="text-xs text-[#64748b]">Weekly course completions (Monday-aligned UTC)</p>
                 </div>
               </div>
               <div className="h-64">
@@ -210,19 +196,19 @@ export default function InstructorDashboardPage() {
                   <AreaChart data={eightWeeks}>
                     <defs>
                       <linearGradient id="compGrad" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor="#2563eb" stopOpacity={0.2} />
-                        <stop offset="95%" stopColor="#2563eb" stopOpacity={0} />
+                        <stop offset="5%" stopColor="#245bd6" stopOpacity={0.22} />
+                        <stop offset="95%" stopColor="#245bd6" stopOpacity={0} />
                       </linearGradient>
                     </defs>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                    <XAxis dataKey="weekLabel" tick={{ fontSize: 12, fill: '#434655' }} />
-                    <YAxis allowDecimals={false} tick={{ fontSize: 12, fill: '#434655' }} />
+                    <CartesianGrid strokeDasharray="3 3" stroke="#dce2ea" />
+                    <XAxis dataKey="weekLabel" tick={{ fontSize: 12, fill: '#64748b' }} />
+                    <YAxis allowDecimals={false} tick={{ fontSize: 12, fill: '#64748b' }} />
                     <Tooltip />
                     <Area
                       type="monotone"
                       dataKey="completions"
-                      stroke="#2563eb"
-                      strokeWidth={2}
+                      stroke="#245bd6"
+                      strokeWidth={2.5}
                       fill="url(#compGrad)"
                     />
                   </AreaChart>
@@ -231,9 +217,9 @@ export default function InstructorDashboardPage() {
             </div>
 
             {/* Progress Breakdown */}
-            <div className="bg-white rounded-xl border border-slate-200/80 p-5 shadow-sm">
-              <h2 className="text-base font-semibold text-[#0b1c30]">Progress Breakdown</h2>
-              <p className="text-xs text-[#4d556b] mb-4">All enrollments across your courses</p>
+            <div className="glass p-6">
+              <h2 className="text-base font-bold text-[#182230]">Progress Breakdown</h2>
+              <p className="text-xs text-[#64748b] mb-4">All enrollments across your courses</p>
               <div className="h-48">
                 <ResponsiveContainer width="100%" height="100%">
                   <PieChart>
@@ -258,14 +244,14 @@ export default function InstructorDashboardPage() {
               <div className="mt-2 flex flex-col gap-1.5 text-xs">
                 {pieData.map((entry, idx) => (
                   <div key={entry.name} className="flex items-center justify-between">
-                    <span className="flex items-center gap-2 text-[#434655]">
+                    <span className="flex items-center gap-2 text-[#64748b]">
                       <span
                         className="w-2.5 h-2.5 rounded-full"
                         style={{ backgroundColor: PIE_COLORS[idx] }}
                       />
                       {entry.name}
                     </span>
-                    <span className="font-semibold text-[#0b1c30] tabular-nums">{entry.value}</span>
+                    <span className="font-bold text-[#182230] tabular-nums">{entry.value}</span>
                   </div>
                 ))}
               </div>
@@ -273,29 +259,29 @@ export default function InstructorDashboardPage() {
           </div>
 
           {/* Enrollments by Course */}
-          <div className="bg-white rounded-xl border border-slate-200/80 p-5 shadow-sm">
+          <div className="glass p-6">
             <div className="flex items-center justify-between mb-4">
               <div>
-                <h2 className="text-base font-semibold text-[#0b1c30]">Enrollments by Course</h2>
-                <p className="text-xs text-[#4d556b]">Learner distribution across your courses</p>
+                <h2 className="text-base font-bold text-[#182230]">Enrollments by Course</h2>
+                <p className="text-xs text-[#64748b]">Learner distribution across your courses</p>
               </div>
-              <Link to="/instructor/courses" className="text-xs font-semibold text-[#004ac6] hover:underline">
+              <Link to="/instructor/courses" className="text-xs font-semibold text-[#245bd6] hover:underline">
                 View All Courses
               </Link>
             </div>
             {byCourse.length === 0 ? (
-              <p className="text-sm text-[#434655] py-8 text-center">
+              <p className="text-sm text-[#64748b] py-8 text-center">
                 No courses yet. Create your first course to start tracking enrollments.
               </p>
             ) : (
               <div className="h-64">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={byCourse}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                    <XAxis dataKey="courseTitle" tick={{ fontSize: 12, fill: '#434655' }} />
-                    <YAxis allowDecimals={false} tick={{ fontSize: 12, fill: '#434655' }} />
+                    <CartesianGrid strokeDasharray="3 3" stroke="#dce2ea" />
+                    <XAxis dataKey="courseTitle" tick={{ fontSize: 12, fill: '#64748b' }} />
+                    <YAxis allowDecimals={false} tick={{ fontSize: 12, fill: '#64748b' }} />
                     <Tooltip />
-                    <Bar dataKey="enrollmentCount" name="Enrollments" fill="#2563eb" radius={[6, 6, 0, 0]} />
+                    <Bar dataKey="enrollmentCount" name="Enrollments" fill="#245bd6" radius={[8, 8, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>

@@ -3,20 +3,20 @@ export default function ConfirmDialog({ open, title, message, confirmLabel = 'Co
 
   const btnClass =
     confirmTone === 'danger'
-      ? 'bg-red-600 hover:bg-red-700 text-white'
-      : 'bg-[#2563eb] hover:bg-[#1d4ed8] text-white';
+      ? 'inline-flex items-center justify-center px-4 py-2 rounded-[13px] text-sm font-semibold bg-rose-600 hover:bg-rose-700 text-white transition-all'
+      : 'forma-btn-primary !py-2 !px-4';
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4">
-      <div className="w-full max-w-md rounded-xl bg-white border border-slate-200 shadow-2xl p-6">
-        <h3 className="text-lg font-semibold text-[#0b1c30]">{title}</h3>
-        <p className="mt-2 text-sm text-[#434655] leading-relaxed">{message}</p>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/30 backdrop-blur-sm p-4">
+      <div className="w-full max-w-md glass p-6 bg-white/95">
+        <h3 className="text-lg font-bold text-[#182230]">{title}</h3>
+        <p className="mt-2 text-sm text-[#64748b] leading-relaxed">{message}</p>
         <div className="mt-6 flex items-center justify-end gap-3">
           <button
             type="button"
             disabled={loading}
             onClick={onCancel}
-            className="h-9 px-4 rounded-md border border-slate-200 bg-white text-sm font-medium text-slate-700 hover:bg-slate-50 transition-colors"
+            className="forma-btn !py-2 !px-4"
           >
             Cancel
           </button>

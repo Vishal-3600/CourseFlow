@@ -2,6 +2,147 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --bg: #edf0f5;
+  --white: #ffffff;
+  --glass: rgba(255, 255, 255, 0.72);
+  --text: #182230;
+  --muted: #64748b;
+  --primary: #245bd6;
+  --primary-light: #e8efff;
+  --border: #dce2ea;
+  --success: #168447;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --shadow: 0 12px 40px rgba(36, 49, 75, 0.07);
+}
+
+@layer base {
+  body {
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14px;
+    -webkit-font-smoothing: antialiased;
+  }
+}
+
+@layer components {
+  .glass {
+    position: relative;
+    background: var(--glass);
+    backdrop-filter: blur(24px) saturate(150%);
+    -webkit-backdrop-filter: blur(24px) saturate(150%);
+    border: 1px solid rgba(255, 255, 255, 0.95);
+    border-radius: 24px;
+    box-shadow:
+      inset 0 1px 2px #ffffff,
+      inset 0 -1px 2px #c4cbd52b,
+      0 0 0 1px #c8d0dc65,
+      var(--shadow);
+  }
+
+  .liquid {
+    isolation: isolate;
+    overflow: hidden;
+    transition: transform 0.5s var(--ease), box-shadow 0.5s var(--ease);
+  }
+
+  .liquid::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: radial-gradient(
+      350px circle at var(--x, 50%) var(--y, 0%),
+      rgba(255, 255, 255, 0.9),
+      transparent 65%
+    );
+    opacity: 0;
+    pointer-events: none;
+    z-index: -1;
+    transition: opacity 0.5s var(--ease);
+  }
+
+  .liquid:hover::before {
+    opacity: 1;
+  }
+
+  .liquid:hover {
+    transform: translateY(-4px);
+    box-shadow:
+      inset 0 1px 3px #ffffff,
+      0 0 0 1px #bdc8d8,
+      0 20px 45px #263d6314;
+  }
+
+  .forma-btn {
+    @apply inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-[13px] font-semibold text-sm transition-all active:scale-[0.97] disabled:opacity-50 disabled:cursor-not-allowed;
+    border: 1px solid #c7d0de;
+    background: #f7f9fc;
+    color: var(--text);
+    box-shadow: inset 0 1px 1px #ffffff, 0 3px 6px #24314b08;
+  }
+
+  .forma-btn:hover:not(:disabled) {
+    background: #e6edf8;
+    border-color: #9cb3d8;
+  }
+
+  .forma-btn-primary {
+    @apply inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-[13px] font-semibold text-sm text-white transition-all active:scale-[0.97] disabled:opacity-50 disabled:cursor-not-allowed;
+    background: var(--primary);
+    border: 1px solid #194bc2;
+    box-shadow: inset 0 1px 1px #ffffff50, 0 5px 12px #245bd62b;
+  }
+
+  .forma-btn-primary:hover:not(:disabled) {
+    background: #194cc5;
+  }
+
+  .forma-tabs {
+    @apply flex gap-1.5 p-1.5 overflow-x-auto rounded-[15px];
+    background: #e6ebf2;
+    border: 1px solid #d6dee9;
+    box-shadow: inset 0 2px 5px #bfcbdc40;
+  }
+
+  .forma-tab {
+    @apply px-4 py-2 rounded-[11px] text-sm font-medium whitespace-nowrap transition-all border border-transparent;
+    color: #59677c;
+  }
+
+  .forma-tab:hover {
+    color: var(--primary);
+  }
+
+  .forma-tab.active {
+    background: #ffffff;
+    border-color: #d5deeb;
+    color: var(--primary);
+    font-weight: 600;
+    box-shadow: 0 3px 8px #293c5c10;
+  }
+
+  .forma-progress {
+    @apply h-2.5 rounded-full overflow-hidden;
+    background: #e0e6ee;
+    box-shadow: inset 0 2px 4px #aab8cc45;
+  }
+
+  .forma-progress > span {
+    @apply block h-full rounded-full transition-all duration-500;
+    background: var(--primary);
+    box-shadow: inset 0 1px 2px #ffffff55;
+  }
+
+  .forma-search {
+    @apply flex items-center gap-2.5 px-3.5 py-2 rounded-[13px];
+    background: #e9edf4;
+    border: 1px solid #d7dfea;
+    box-shadow: inset 2px 2px 5px #c9d2df60, inset -2px -2px 5px #ffffff;
+  }
+}
+
 @layer utilities {
   .tabular-nums {
     font-variant-numeric: tabular-nums;

@@ -126,8 +126,11 @@ export default function EnrollmentsProvisioningPage() {
     <AppLayout breadcrumb="Enrollments">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
         <div>
-          <h1 className="text-2xl font-bold text-[#0b1c30] tracking-tight">Enrollments &amp; Provisioning</h1>
-          <p className="text-sm text-[#434655] mt-1">
+          <div className="text-[11px] font-bold tracking-[1.8px] text-[#245bd6] uppercase mb-1">
+            ROSTER MANAGEMENT
+          </div>
+          <h1 className="text-3xl font-extrabold text-[#182230] tracking-[-0.04em]">Enrollments &amp; Provisioning</h1>
+          <p className="text-sm text-[#64748b] mt-1">
             Enroll individual learners, bulk-provision cohorts by email, and export progress reports.
           </p>
         </div>
@@ -135,7 +138,7 @@ export default function EnrollmentsProvisioningPage() {
           <select
             value={selectedCourseId}
             onChange={(e) => handleCourseChange(e.target.value)}
-            className="h-9 px-3 rounded-lg border border-slate-300 bg-white text-sm text-[#0b1c30] font-medium"
+            className="h-10 px-3.5 rounded-[13px] border border-[#c7d0de] bg-[#f7f9fc] text-sm text-[#182230] font-medium outline-none"
           >
             {courses.map((c) => (
               <option key={c.id} value={c.id}>
@@ -147,7 +150,7 @@ export default function EnrollmentsProvisioningPage() {
             type="button"
             disabled={!selectedCourseId}
             onClick={handleExportCsv}
-            className="h-9 px-3.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-sm font-medium text-[#0b1c30] inline-flex items-center gap-1.5 disabled:opacity-40"
+            className="forma-btn !py-2 !px-3.5 text-xs"
           >
             <Download className="w-4 h-4" />
             <span>Export CSV</span>
@@ -156,20 +159,20 @@ export default function EnrollmentsProvisioningPage() {
       </div>
 
       {error && (
-        <div className="mb-4 p-3.5 rounded-lg bg-rose-50 border border-rose-200 flex items-start gap-2 text-sm text-rose-700">
+        <div className="mb-4 p-3.5 rounded-[14px] bg-rose-50 border border-rose-200 flex items-start gap-2 text-sm text-rose-700">
           <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
           <span>{error}</span>
         </div>
       )}
       {feedback && (
-        <div className="mb-4 p-3.5 rounded-lg bg-emerald-50 border border-emerald-200 text-sm text-emerald-700">
+        <div className="mb-4 p-3.5 rounded-[14px] bg-[#dcf5e6] border border-[#9bd7b0] text-sm text-[#116b37]">
           {feedback}
         </div>
       )}
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
         {/* Single Enroll */}
-        <div className="bg-white rounded-xl border border-slate-200/80 shadow-sm p-5">
+        <div className="glass p-6">
           <div className="flex items-center gap-2 mb-3">
             <UserPlus className="w-4 h-4 text-[#004ac6]" />
             <h2 className="text-base font-semibold text-[#0b1c30]">Single Learner Enrollment</h2>
@@ -197,7 +200,7 @@ export default function EnrollmentsProvisioningPage() {
         </div>
 
         {/* Bulk Enroll */}
-        <div className="bg-white rounded-xl border border-slate-200/80 shadow-sm p-5">
+        <div className="glass p-6">
           <div className="flex items-center gap-2 mb-3">
             <Users className="w-4 h-4 text-[#004ac6]" />
             <h2 className="text-base font-semibold text-[#0b1c30]">Bulk Email Provisioning</h2>
@@ -242,7 +245,7 @@ export default function EnrollmentsProvisioningPage() {
       )}
 
       {/* Enrolled Roster Table */}
-      <div className="bg-white rounded-xl border border-slate-200/80 shadow-sm overflow-hidden">
+      <div className="glass overflow-hidden">
         <div className="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between">
           <h2 className="text-base font-semibold text-[#0b1c30]">Course Roster</h2>
           <span className="text-xs text-[#434655] tabular-nums">{enrollments.length} enrolled</span>

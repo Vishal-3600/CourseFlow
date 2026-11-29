@@ -4,6 +4,12 @@ import { Search, BookOpen, Users, ChevronLeft, ChevronRight, ArrowRight, CheckCi
 import AppLayout from '../../components/AppLayout';
 import api, { resolveMediaUrl } from '../../api/client';
 
+const COVER_THEMES = [
+  'bg-[#dce7fb] text-[#234a94]',
+  'bg-[#dceee5] text-[#226648]',
+  'bg-[#e7e1f5] text-[#5c438b]',
+];
+
 export default function CourseCataloguePage() {
   const navigate = useNavigate();
   const [courses, setCourses] = useState([]);
@@ -70,22 +76,25 @@ export default function CourseCataloguePage() {
   return (
     <AppLayout breadcrumb="Course Catalogue">
       <div className="mb-6">
-        <h1 className="text-2xl font-bold text-[#0b1c30] tracking-tight">Course Catalogue</h1>
-        <p className="text-sm text-[#434655] mt-1">
-          Explore published enterprise training courses and enroll to start learning.
+        <div className="text-[11px] font-bold tracking-[1.8px] text-[#245bd6] uppercase mb-1.5">
+          EXPLORE CURRICULUM
+        </div>
+        <h1 className="text-3xl font-extrabold text-[#182230] tracking-[-0.04em]">Course Catalogue</h1>
+        <p className="text-sm text-[#64748b] mt-1">
+          Discover published courses and enroll to start learning.
         </p>
       </div>
 
       {error && (
-        <div className="mb-4 p-3.5 rounded-lg bg-rose-50 border border-rose-200 text-sm text-rose-700">
+        <div className="mb-4 p-3.5 rounded-[14px] bg-rose-50 border border-rose-200 text-sm text-rose-700">
           {error}
         </div>
       )}
 
       {/* Search & Filters */}
-      <div className="bg-white rounded-xl border border-slate-200/80 p-4 shadow-sm mb-6 flex flex-col md:flex-row items-stretch md:items-center gap-3">
-        <div className="relative flex-1">
-          <Search className="w-4 h-4 text-[#737686] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+      <div className="glass !rounded-[18px] p-4 mb-6 flex flex-col md:flex-row items-stretch md:items-center gap-3">
+        <div className="forma-search flex-1">
+          <Search className="w-4 h-4 text-[#64748b] shrink-0" />
           <input
             type="text"
             value={search}
@@ -94,7 +103,7 @@ export default function CourseCataloguePage() {
               setPage(0);
             }}
             placeholder="Search published courses..."
-            className="w-full h-9 pl-9 pr-3 rounded-lg bg-[#eff4ff] text-sm text-[#0b1c30] placeholder:text-[#737686] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2563eb]/20"
+            className="w-full bg-transparent text-sm text-[#182230] placeholder:text-[#64748b] outline-none"
           />
         </div>
 
@@ -105,7 +114,7 @@ export default function CourseCataloguePage() {
               setCategory(e.target.value);
               setPage(0);
             }}
-            className="h-9 px-3 rounded-lg bg-[#eff4ff] text-sm text-[#0b1c30] outline-none cursor-pointer"
+            className="h-10 px-3.5 rounded-[13px] bg-[#f7f9fc] border border-[#c7d0de] text-sm text-[#182230] outline-none cursor-pointer"
           >
             <option value="">All Categories</option>
             <option value="Engineering">Engineering</option>
@@ -123,7 +132,7 @@ export default function CourseCataloguePage() {
               setSortDir(sd);
               setPage(0);
             }}
-            className="h-9 px-3 rounded-lg bg-[#eff4ff] text-sm text-[#0b1c30] outline-none cursor-pointer"
+            className="h-10 px-3.5 rounded-[13px] bg-[#f7f9fc] border border-[#c7d0de] text-sm text-[#182230] outline-none cursor-pointer"
           >
             <option value="createdAt:desc">Newest</option>
             <option value="title:asc">Title (A–Z)</option>
@@ -136,52 +145,64 @@ export default function CourseCataloguePage() {
       {loading ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
           {[1, 2, 3].map((i) => (
-            <div key={i} className="h-56 bg-white rounded-xl border border-slate-200 animate-pulse" />
+            <div key={i} className="h-64 glass animate-pulse" />
           ))}
         </div>
       ) : courses.length === 0 ? (
-        <div className="bg-white rounded-xl border border-slate-200 p-12 text-center">
-          <BookOpen className="w-10 h-10 text-slate-300 mx-auto mb-3" />
-          <p className="text-sm text-[#434655]">No published courses match your search.</p>
+        <div className="glass p-12 text-center">
+          <BookOpen className="w-10 h-10 text-slate-400 mx-auto mb-3" />
+          <p className="text-sm text-[#64748b]">No published courses match your search.</p>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-          {courses.map((course) => {
+          {courses.map((course, idx) => {
             const enrollment = enrolledMap[course.id];
+            const theme = COVER_THEMES[idx % COVER_THEMES.length];
+
             return (
-              <div
-                key={course.id}
-                className="bg-white rounded-xl border border-slate-200/80 shadow-sm hover:shadow-md transition-shadow overflow-hidden flex flex-col justify-between"
-              >
+              <article key={course.id} className="glass liquid p-3 flex flex-col justify-between">
                 <div>
-                  {course.coverImageUrl && (
+                  {course.coverImageUrl ? (
                     <img
                       src={resolveMediaUrl(course.coverImageUrl)}
                       alt={course.title}
-                      className="w-full h-40 object-cover border-b border-slate-100"
+                      className="w-full h-40 object-cover rounded-[16px]"
                     />
+                  ) : (
+                    <div className={`h-40 rounded-[16px] p-5 relative overflow-hidden ${theme}`}>
+                      <span className="text-[10px] tracking-[2px] font-bold uppercase opacity-80">
+                        {course.category}
+                      </span>
+                      <div className="text-xl font-extrabold tracking-[-0.03em] mt-2 line-clamp-2 max-w-[85%]">
+                        {course.title}
+                      </div>
+                      <div className="absolute right-4 bottom-0 text-[72px] font-extrabold opacity-15 tracking-[-4px] leading-none select-none">
+                        {course.title?.slice(0, 2).toUpperCase()}
+                      </div>
+                    </div>
                   )}
-                  <div className="p-5 pb-0">
-                    <div className="flex items-center justify-between gap-2 mb-2">
-                      <span className="px-2.5 py-0.5 rounded-full bg-[#eff4ff] text-[#004ac6] text-[11px] font-semibold">
+
+                  <div className="px-2 pt-4">
+                    <div className="flex items-center justify-between gap-2 mb-1.5">
+                      <span className="text-[11px] font-semibold text-[#245bd6] uppercase tracking-wider">
                         {course.category}
                       </span>
                       {enrollment && (
-                        <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-600">
+                        <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#168447]">
                           <CheckCircle2 className="w-3.5 h-3.5" />
                           Enrolled
                         </span>
                       )}
                     </div>
-                    <h2 className="text-base font-bold text-[#0b1c30]">{course.title}</h2>
-                    <p className="mt-1.5 text-xs text-[#434655] line-clamp-3 leading-relaxed">
+                    <h2 className="text-base font-bold text-[#182230]">{course.title}</h2>
+                    <p className="mt-1.5 text-xs text-[#64748b] line-clamp-3 leading-relaxed">
                       {course.description}
                     </p>
                   </div>
                 </div>
 
-                <div className="p-5 pt-4 mt-4 border-t border-slate-100">
-                  <div className="flex items-center justify-between text-xs text-[#4d556b] mb-3">
+                <div className="px-2 pb-2 pt-4 mt-4 border-t border-[#dce2ea]">
+                  <div className="flex items-center justify-between text-xs text-[#64748b] mb-3">
                     <span>By {course.instructorName}</span>
                     <span className="flex items-center gap-3 tabular-nums">
                       <span>{course.lessonCount} lessons</span>
@@ -193,26 +214,23 @@ export default function CourseCataloguePage() {
                   </div>
 
                   {enrollment ? (
-                    <Link
-                      to={`/learner/learn/${course.id}`}
-                      className="w-full h-9 rounded-lg bg-[#eff4ff] hover:bg-[#dbe1ff] text-[#004ac6] text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors"
-                    >
+                    <Link to={`/learner/learn/${course.id}`} className="forma-btn w-full">
                       <span>Continue Learning</span>
-                      <ArrowRight className="w-3.5 h-3.5" />
+                      <ArrowRight className="w-4 h-4" />
                     </Link>
                   ) : (
                     <button
                       type="button"
                       disabled={enrollingId === course.id}
                       onClick={() => handleEnroll(course.id)}
-                      className="w-full h-9 rounded-lg bg-[#2563eb] hover:bg-[#1d4ed8] text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors disabled:opacity-60"
+                      className="forma-btn-primary w-full"
                     >
                       <span>{enrollingId === course.id ? 'Enrolling...' : 'Enroll Now'}</span>
-                      <ArrowRight className="w-3.5 h-3.5" />
+                      <ArrowRight className="w-4 h-4" />
                     </button>
                   )}
                 </div>
-              </div>
+              </article>
             );
           })}
         </div>
@@ -220,7 +238,7 @@ export default function CourseCataloguePage() {
 
       {/* Pagination */}
       {totalPages > 1 && (
-        <div className="mt-6 flex items-center justify-between text-xs text-[#434655]">
+        <div className="mt-6 flex items-center justify-between text-xs text-[#64748b]">
           <span className="tabular-nums">
             Page {page + 1} of {totalPages} ({totalElements} courses)
           </span>
@@ -229,7 +247,7 @@ export default function CourseCataloguePage() {
               type="button"
               disabled={page <= 0}
               onClick={() => setPage((p) => Math.max(0, p - 1))}
-              className="h-8 px-3 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-40 inline-flex items-center gap-1"
+              className="forma-btn !py-1.5 !px-3 text-xs"
             >
               <ChevronLeft className="w-3.5 h-3.5" />
               <span>Prev</span>
@@ -238,7 +256,7 @@ export default function CourseCataloguePage() {
               type="button"
               disabled={page + 1 >= totalPages}
               onClick={() => setPage((p) => p + 1)}
-              className="h-8 px-3 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-40 inline-flex items-center gap-1"
+              className="forma-btn !py-1.5 !px-3 text-xs"
             >
               <span>Next</span>
               <ChevronRight className="w-3.5 h-3.5" />

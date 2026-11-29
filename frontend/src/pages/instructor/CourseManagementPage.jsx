@@ -97,35 +97,35 @@ export default function CourseManagementPage() {
     <AppLayout breadcrumb="Courses">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
         <div>
-          <h1 className="text-2xl font-bold text-[#0b1c30] tracking-tight">Course Management</h1>
-          <p className="text-sm text-[#434655] mt-1">
+          <div className="text-[11px] font-bold tracking-[1.8px] text-[#245bd6] uppercase mb-1">
+            CURRICULUM STUDIO
+          </div>
+          <h1 className="text-3xl font-extrabold text-[#182230] tracking-[-0.04em]">Course Management</h1>
+          <p className="text-sm text-[#64748b] mt-1">
             Create, monitor, publish, and manage your training courses and lessons.
           </p>
         </div>
-        <Link
-          to="/instructor/courses/new"
-          className="h-9 px-4 rounded-lg bg-[#2563eb] hover:bg-[#1d4ed8] text-white text-sm font-semibold inline-flex items-center gap-1.5 shadow-sm transition-colors self-start sm:self-auto"
-        >
+        <Link to="/instructor/courses/new" className="forma-btn-primary self-start sm:self-auto">
           <Plus className="w-4 h-4" />
           <span>Create Course</span>
         </Link>
       </div>
 
       {error && (
-        <div className="mb-4 p-3.5 rounded-lg bg-rose-50 border border-rose-200 text-sm text-rose-700">
+        <div className="mb-4 p-3.5 rounded-[14px] bg-rose-50 border border-rose-200 text-sm text-rose-700">
           {error}
         </div>
       )}
       {feedback && (
-        <div className="mb-4 p-3.5 rounded-lg bg-emerald-50 border border-emerald-200 text-sm text-emerald-700">
+        <div className="mb-4 p-3.5 rounded-[14px] bg-[#dcf5e6] border border-[#9bd7b0] text-sm text-[#116b37]">
           {feedback}
         </div>
       )}
 
       {/* Filter Toolbar */}
-      <div className="bg-white rounded-xl border border-slate-200/80 p-4 shadow-sm mb-5 flex flex-col lg:flex-row items-stretch lg:items-center gap-3">
-        <div className="relative flex-1">
-          <Search className="w-4 h-4 text-[#737686] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+      <div className="glass !rounded-[18px] p-4 mb-5 flex flex-col lg:flex-row items-stretch lg:items-center gap-3">
+        <div className="forma-search flex-1">
+          <Search className="w-4 h-4 text-[#64748b] shrink-0" />
           <input
             type="text"
             value={search}
@@ -134,7 +134,7 @@ export default function CourseManagementPage() {
               setPage(0);
             }}
             placeholder="Search courses by title or description..."
-            className="w-full h-9 pl-9 pr-3 rounded-lg bg-[#eff4ff] text-sm text-[#0b1c30] placeholder:text-[#737686] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2563eb]/20"
+            className="w-full bg-transparent text-sm text-[#182230] placeholder:text-[#64748b] outline-none"
           />
         </div>
 
@@ -145,7 +145,7 @@ export default function CourseManagementPage() {
               setCategory(e.target.value);
               setPage(0);
             }}
-            className="h-9 px-3 rounded-lg bg-[#eff4ff] text-sm text-[#0b1c30] outline-none cursor-pointer"
+            className="h-10 px-3.5 rounded-[13px] bg-[#f7f9fc] border border-[#c7d0de] text-sm text-[#182230] outline-none cursor-pointer"
           >
             <option value="">All Categories</option>
             <option value="Engineering">Engineering</option>
@@ -161,7 +161,7 @@ export default function CourseManagementPage() {
               setStatus(e.target.value);
               setPage(0);
             }}
-            className="h-9 px-3 rounded-lg bg-[#eff4ff] text-sm text-[#0b1c30] outline-none cursor-pointer"
+            className="h-10 px-3.5 rounded-[13px] bg-[#f7f9fc] border border-[#c7d0de] text-sm text-[#182230] outline-none cursor-pointer"
           >
             <option value="">All Statuses</option>
             <option value="PUBLISHED">Published</option>
@@ -177,7 +177,7 @@ export default function CourseManagementPage() {
               setSortDir(sd);
               setPage(0);
             }}
-            className="h-9 px-3 rounded-lg bg-[#eff4ff] text-sm text-[#0b1c30] outline-none cursor-pointer"
+            className="h-10 px-3.5 rounded-[13px] bg-[#f7f9fc] border border-[#c7d0de] text-sm text-[#182230] outline-none cursor-pointer"
           >
             <option value="createdAt:desc">Newest First</option>
             <option value="createdAt:asc">Oldest First</option>
@@ -189,7 +189,7 @@ export default function CourseManagementPage() {
       </div>
 
       {/* Table */}
-      <div className="bg-white rounded-xl border border-slate-200/80 shadow-sm overflow-hidden">
+      <div className="glass overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>

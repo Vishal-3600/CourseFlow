@@ -74,17 +74,17 @@ export default function CourseFormPage() {
       <div className="max-w-2xl mx-auto">
         <Link
           to={isEdit ? `/instructor/courses/${courseId}` : '/instructor/courses'}
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-[#434655] hover:text-[#0b1c30] mb-4"
+          className="forma-btn !py-2 !px-3.5 text-xs mb-4"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>Back</span>
         </Link>
 
-        <div className="bg-white rounded-xl border border-slate-200/80 shadow-sm p-6 sm:p-8">
-          <h1 className="text-xl font-bold text-[#0b1c30]">
+        <div className="glass p-6 sm:p-8">
+          <h1 className="text-2xl font-extrabold text-[#182230] tracking-[-0.03em]">
             {isEdit ? 'Edit Course Details' : 'Create New Course'}
           </h1>
-          <p className="text-sm text-[#434655] mt-1">
+          <p className="text-sm text-[#64748b] mt-1">
             {isEdit
               ? 'Update title, category, cover photo, or description. Changes are recorded in the immutable activity log.'
               : 'New courses start in DRAFT status. Add at least one lesson before publishing.'}

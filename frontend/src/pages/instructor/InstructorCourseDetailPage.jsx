@@ -234,34 +234,31 @@ export default function InstructorCourseDetailPage() {
 
   return (
     <AppLayout breadcrumb={course?.title || 'Course Detail'}>
-      <Link
-        to="/instructor/courses"
-        className="inline-flex items-center gap-1.5 text-sm font-medium text-[#434655] hover:text-[#0b1c30] mb-4"
-      >
+      <Link to="/instructor/courses" className="forma-btn !py-2 !px-3.5 text-xs mb-4">
         <ArrowLeft className="w-4 h-4" />
         <span>Back to Courses</span>
       </Link>
 
       {error && (
-        <div className="mb-4 p-3.5 rounded-lg bg-rose-50 border border-rose-200 flex items-start gap-2 text-sm text-rose-700">
+        <div className="mb-4 p-3.5 rounded-[14px] bg-rose-50 border border-rose-200 flex items-start gap-2 text-sm text-rose-700">
           <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
           <span>{error}</span>
         </div>
       )}
       {feedback && (
-        <div className="mb-4 p-3.5 rounded-lg bg-emerald-50 border border-emerald-200 text-sm text-emerald-700">
+        <div className="mb-4 p-3.5 rounded-[14px] bg-[#dcf5e6] border border-[#9bd7b0] text-sm text-[#116b37]">
           {feedback}
         </div>
       )}
 
       {loading ? (
-        <div className="p-8 bg-white rounded-xl border border-slate-200 text-sm text-[#434655]">
+        <div className="p-8 glass text-sm text-[#64748b]">
           Loading course...
         </div>
       ) : course ? (
         <div className="flex flex-col gap-6">
           {/* Course Header Card */}
-          <div className="bg-white rounded-xl border border-slate-200/80 shadow-sm overflow-hidden">
+          <div className="glass overflow-hidden">
             {course.coverImageUrl && (
               <img
                 src={resolveMediaUrl(course.coverImageUrl)}
@@ -375,7 +372,7 @@ export default function InstructorCourseDetailPage() {
           </div>
 
           {/* Lesson Management Section */}
-          <div className="bg-white rounded-xl border border-slate-200/80 shadow-sm p-6">
+          <div className="glass p-6">
             <div className="flex items-center justify-between mb-4">
               <div>
                 <h2 className="text-lg font-semibold text-[#0b1c30]">Course Curriculum</h2>
