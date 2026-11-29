@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -32,6 +32,8 @@ export default function CourseLearningPlayerPage() {
   // Distraction-free layout controls
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [lessonsHidden, setLessonsHidden] = useState(false);
+  const [liveWatchPercent, setLiveWatchPercent] = useState(0);
+  const lastSyncedPercentRef = useRef(-1);
 
   // Submissions keyed by lessonId (only the logged-in learner's own submissions)
   const [submissionsByLesson, setSubmissionsByLesson] = useState({});
@@ -86,6 +88,15 @@ export default function CourseLearningPlayerPage() {
     loadWorkspace();
   }, [loadWorkspace]);
 
+  useEffect(() => {
+    if (!selectedLesson || !enrollment) return;
+    const savedPct =
+      enrollment.lessonWatchProgress?.[selectedLesson.id] ??
+      ((enrollment.completedLessonIds || []).includes(selectedLesson.id) ? 100 : 0);
+    setLiveWatchPercent(savedPct);
+    lastSyncedPercentRef.current = savedPct;
+  }, [selectedLesson?.id, enrollment?.id]);
+
   const completedIds = enrollment?.completedLessonIds || [];
   const isCompleted = (lessonId) => completedIds.includes(lessonId);
 
@@ -94,6 +105,9 @@ export default function CourseLearningPlayerPage() {
     setAssignmentFeedback('');
     setSubmissionText('');
     setSubmissionFile(null);
+    const savedPct = enrollment?.lessonWatchProgress?.[lesson.id] ?? (isCompleted(lesson.id) ? 100 : 0);
+    setLiveWatchPercent(savedPct);
+    lastSyncedPercentRef.current = savedPct;
     if (!enrollment || enrollment.progressStatus === 'COMPLETED') return;
     setBusy(true);
     setError('');
@@ -105,6 +119,38 @@ export default function CourseLearningPlayerPage() {
     } finally {
       setBusy(false);
     }
+  };
+
+  const syncWatchProgress = async (pct) => {
+    if (!enrollment || !selectedLesson) return;
+    const clamped = Math.max(0, Math.min(100, Math.round(pct)));
+    if (clamped <= lastSyncedPercentRef.current && clamped < 100) return;
+    lastSyncedPercentRef.current = clamped;
+    try {
+      const res = await api.post(`/enrollments/${enrollment.id}/lessons/${selectedLesson.id}/progress`, {
+        watchedPercent: clamped,
+      });
+      setEnrollment(res.data);
+    } catch {
+      // ignore transient progress sync errors
+    }
+  };
+
+  const handleVideoTimeUpdate = (e) => {
+    const video = e.currentTarget;
+    if (!video.duration || !selectedLesson) return;
+    const pct = Math.min(100, Math.floor((video.currentTime / video.duration) * 100));
+    const savedPct = enrollment?.lessonWatchProgress?.[selectedLesson.id] ?? 0;
+    const effectivePct = Math.max(pct, savedPct, liveWatchPercent);
+    setLiveWatchPercent(effectivePct);
+    if (effectivePct - lastSyncedPercentRef.current >= 5) {
+      syncWatchProgress(effectivePct);
+    }
+  };
+
+  const handleVideoEnded = () => {
+    setLiveWatchPercent(100);
+    syncWatchProgress(100);
   };
 
   const handleCompleteLesson = async () => {
@@ -285,6 +331,14 @@ export default function CourseLearningPlayerPage() {
                     <video
                       controls
                       onPlay={() => setSidebarCollapsed(true)}
+                      onTimeUpdate={handleVideoTimeUpdate}
+                      onPause={(e) => {
+                        if (e.currentTarget.duration) {
+                          const pct = Math.floor((e.currentTarget.currentTime / e.currentTarget.duration) * 100);
+                          syncWatchProgress(Math.max(pct, liveWatchPercent));
+                        }
+                      }}
+                      onEnded={handleVideoEnded}
                       src={resolveMediaUrl(selectedLesson.videoUrl)}
                       className="w-full max-h-[540px]"
                     />
@@ -405,35 +459,56 @@ export default function CourseLearningPlayerPage() {
                   </div>
                 )}
 
-                <div className="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
-                  {enrollment.progressStatus !== 'COMPLETED' && (
-                    <button
-                      type="button"
-                      disabled={busy}
-                      onClick={() => handleStartLesson(selectedLesson)}
-                      className="h-9 px-3.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-[#0b1c30] inline-flex items-center gap-1.5"
-                    >
-                      <Play className="w-3.5 h-3.5" />
-                      <span>Record Progress Activity</span>
-                    </button>
+                <div className="pt-4 border-t border-slate-100">
+                  {selectedLesson.videoUrl ? (
+                    (() => {
+                      const pct = isCompleted(selectedLesson.id)
+                        ? 100
+                        : Math.max(
+                            liveWatchPercent,
+                            enrollment?.lessonWatchProgress?.[selectedLesson.id] ?? 0
+                          );
+                      return (
+                        <div className="flex flex-col gap-2">
+                          <div className="flex items-center justify-between text-xs">
+                            <span className="font-semibold text-[#0b1c30]">
+                              {pct >= 100 ? 'Video Watched — Lesson Completed' : 'Video Watch Progress'}
+                            </span>
+                            <span className={`font-bold tabular-nums ${pct >= 100 ? 'text-emerald-600' : 'text-[#004ac6]'}`}>
+                              {pct}%
+                            </span>
+                          </div>
+                          <div className="w-full h-2.5 rounded-full bg-[#eff4ff] overflow-hidden">
+                            <div
+                              className={`h-full rounded-full transition-all duration-300 ${
+                                pct >= 100 ? 'bg-emerald-500' : 'bg-[#2563eb]'
+                              }`}
+                              style={{ width: `${pct}%` }}
+                            />
+                          </div>
+                        </div>
+                      );
+                    })()
+                  ) : (
+                    <div className="flex items-center justify-end">
+                      {isCompleted(selectedLesson.id) ? (
+                        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-600">
+                          <CheckCircle2 className="w-4 h-4" />
+                          Lesson Completed
+                        </span>
+                      ) : enrollment.progressStatus !== 'COMPLETED' ? (
+                        <button
+                          type="button"
+                          disabled={busy}
+                          onClick={handleCompleteLesson}
+                          className="h-9 px-4 rounded-lg bg-[#2563eb] hover:bg-[#1d4ed8] text-white text-xs font-semibold inline-flex items-center gap-1.5 shadow-sm disabled:opacity-60"
+                        >
+                          <CheckCircle2 className="w-4 h-4" />
+                          <span>{busy ? 'Saving...' : 'Mark Lesson Complete'}</span>
+                        </button>
+                      ) : null}
+                    </div>
                   )}
-
-                  {isCompleted(selectedLesson.id) ? (
-                    <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-600">
-                      <CheckCircle2 className="w-4 h-4" />
-                      Lesson Completed
-                    </span>
-                  ) : enrollment.progressStatus !== 'COMPLETED' ? (
-                    <button
-                      type="button"
-                      disabled={busy}
-                      onClick={handleCompleteLesson}
-                      className="h-9 px-4 rounded-lg bg-[#2563eb] hover:bg-[#1d4ed8] text-white text-xs font-semibold inline-flex items-center gap-1.5 shadow-sm disabled:opacity-60"
-                    >
-                      <CheckCircle2 className="w-4 h-4" />
-                      <span>{busy ? 'Saving...' : 'Mark Lesson Complete'}</span>
-                    </button>
-                  ) : null}
                 </div>
               </div>
             ) : (

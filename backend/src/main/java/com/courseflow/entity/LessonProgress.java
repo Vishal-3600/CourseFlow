@@ -25,6 +25,9 @@ public class LessonProgress {
     @Column(name = "completed_at")
     private Instant completedAt;
 
+    @Column(name = "watched_percent", nullable = false)
+    private Integer watchedPercent = 0;
+
     public LessonProgress() {
     }
 
@@ -32,6 +35,7 @@ public class LessonProgress {
         this.enrollment = enrollment;
         this.lesson = lesson;
         this.completedAt = completedAt;
+        this.watchedPercent = completedAt != null ? 100 : 0;
     }
 
     public Long getId() {
@@ -64,5 +68,13 @@ public class LessonProgress {
 
     public void setCompletedAt(Instant completedAt) {
         this.completedAt = completedAt;
+    }
+
+    public Integer getWatchedPercent() {
+        return watchedPercent == null ? 0 : watchedPercent;
+    }
+
+    public void setWatchedPercent(Integer watchedPercent) {
+        this.watchedPercent = watchedPercent == null ? 0 : Math.max(0, Math.min(100, watchedPercent));
     }
 }

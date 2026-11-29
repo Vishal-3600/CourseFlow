@@ -201,10 +201,11 @@ public class EnrollmentService {
         // Mark lesson complete
         LessonProgress progress = lessonProgressRepository.findByEnrollmentIdAndLessonId(enrollmentId, lessonId)
                 .orElseGet(() -> new LessonProgress(enrollment, lesson, null));
+        progress.setWatchedPercent(100);
         if (progress.getCompletedAt() == null) {
             progress.setCompletedAt(now);
-            lessonProgressRepository.save(progress);
         }
+        lessonProgressRepository.save(progress);
 
         enrollment.setLastActivityAt(now);
 
@@ -222,6 +223,52 @@ public class EnrollmentService {
         return toResponse(saved);
     }
 
+    @Transactional
+    public EnrollmentResponse recordWatchProgress(Long enrollmentId, Long lessonId, int watchedPercent, Long learnerId) {
+        final Enrollment enrollment = getOwnedEnrollment(enrollmentId, learnerId);
+        final Lesson lesson = lessonRepository.findByIdAndDeletedAtIsNull(lessonId)
+                .orElseThrow(() -> new ResourceNotFoundException("Lesson not found."));
+
+        if (!lesson.getCourse().getId().equals(enrollment.getCourse().getId())) {
+            throw new BusinessRuleException("Lesson does not belong to this course.");
+        }
+
+        int clamped = Math.max(0, Math.min(100, watchedPercent));
+        if (enrollment.getProgressStatus() == ProgressStatus.COMPLETED) {
+            return toResponse(enrollment);
+        }
+
+        Instant now = Instant.now();
+        if (enrollment.getProgressStatus() == ProgressStatus.NOT_STARTED) {
+            enrollment.setProgressStatus(ProgressStatus.IN_PROGRESS);
+            enrollment.setStartedAt(now);
+        }
+        enrollment.setLastActivityAt(now);
+
+        LessonProgress progress = lessonProgressRepository.findByEnrollmentIdAndLessonId(enrollmentId, lessonId)
+                .orElseGet(() -> new LessonProgress(enrollment, lesson, null));
+        int nextPercent = Math.max(progress.getWatchedPercent(), clamped);
+        progress.setWatchedPercent(nextPercent);
+
+        if (nextPercent >= 100 && progress.getCompletedAt() == null) {
+            progress.setCompletedAt(now);
+        }
+        lessonProgressRepository.save(progress);
+
+        if (nextPercent >= 100) {
+            long activeLessonCount = lessonRepository.countByCourseIdAndDeletedAtIsNull(enrollment.getCourse().getId());
+            long completedLessonCount = lessonProgressRepository
+                    .countByEnrollmentIdAndLessonDeletedAtIsNullAndCompletedAtIsNotNull(enrollmentId);
+            if (activeLessonCount > 0 && completedLessonCount >= activeLessonCount) {
+                enrollment.setProgressStatus(ProgressStatus.COMPLETED);
+                enrollment.setCompletedAt(now);
+            }
+        }
+
+        Enrollment saved = enrollmentRepository.save(enrollment);
+        return toResponse(saved);
+    }
+
     private Enrollment getOwnedEnrollment(Long enrollmentId, Long learnerId) {
         Enrollment enrollment = enrollmentRepository.findById(enrollmentId)
                 .orElseThrow(() -> new ResourceNotFoundException("Enrollment not found."));
@@ -233,14 +280,21 @@ public class EnrollmentService {
 
     private EnrollmentResponse toResponse(Enrollment enrollment) {
         long totalLessons = lessonRepository.countByCourseIdAndDeletedAtIsNull(enrollment.getCourse().getId());
-        List<Long> completedLessonIds = lessonProgressRepository.findByEnrollmentId(enrollment.getId())
-                .stream()
+        List<LessonProgress> progressList = lessonProgressRepository.findByEnrollmentId(enrollment.getId());
+        List<Long> completedLessonIds = progressList.stream()
                 .filter(lp -> lp.getCompletedAt() != null && lp.getLesson().getDeletedAt() == null)
                 .map(lp -> lp.getLesson().getId())
                 .toList();
+        Map<Long, Integer> watchMap = progressList.stream()
+                .filter(lp -> lp.getLesson().getDeletedAt() == null)
+                .collect(Collectors.toMap(
+                        lp -> lp.getLesson().getId(),
+                        lp -> lp.getCompletedAt() != null ? 100 : lp.getWatchedPercent(),
+                        Math::max
+                ));
         long completedLessons = completedLessonIds.isEmpty()
                 ? lessonProgressRepository.countByEnrollmentIdAndLessonDeletedAtIsNullAndCompletedAtIsNotNull(enrollment.getId())
                 : completedLessonIds.size();
-        return EnrollmentResponse.from(enrollment, completedLessons, totalLessons, completedLessonIds);
+        return EnrollmentResponse.from(enrollment, completedLessons, totalLessons, completedLessonIds, watchMap);
     }
 }

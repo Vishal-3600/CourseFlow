@@ -81,4 +81,15 @@ public class EnrollmentController {
             @AuthenticationPrincipal CustomUserDetails user) {
         return ResponseEntity.ok(enrollmentService.completeLesson(enrollmentId, lessonId, user.getId()));
     }
+
+    @PostMapping("/api/enrollments/{enrollmentId}/lessons/{lessonId}/progress")
+    @PreAuthorize("hasRole('LEARNER')")
+    public ResponseEntity<EnrollmentResponse> recordProgress(
+            @PathVariable Long enrollmentId,
+            @PathVariable Long lessonId,
+            @RequestBody java.util.Map<String, Integer> body,
+            @AuthenticationPrincipal CustomUserDetails user) {
+        int watchedPercent = body != null && body.containsKey("watchedPercent") ? body.get("watchedPercent") : 0;
+        return ResponseEntity.ok(enrollmentService.recordWatchProgress(enrollmentId, lessonId, watchedPercent, user.getId()));
+    }
 }

@@ -20,14 +20,21 @@ public class EnrollmentResponse {
     private long completedLessons;
     private long totalLessons;
     private java.util.List<Long> completedLessonIds;
+    private java.util.Map<Long, Integer> lessonWatchProgress;
 
     public EnrollmentResponse() {}
 
     public static EnrollmentResponse from(Enrollment e, long completedLessons, long totalLessons) {
-        return from(e, completedLessons, totalLessons, java.util.List.of());
+        return from(e, completedLessons, totalLessons, java.util.List.of(), java.util.Map.of());
     }
 
     public static EnrollmentResponse from(Enrollment e, long completedLessons, long totalLessons, java.util.List<Long> completedLessonIds) {
+        return from(e, completedLessons, totalLessons, completedLessonIds, java.util.Map.of());
+    }
+
+    public static EnrollmentResponse from(Enrollment e, long completedLessons, long totalLessons,
+                                          java.util.List<Long> completedLessonIds,
+                                          java.util.Map<Long, Integer> lessonWatchProgress) {
         EnrollmentResponse r = new EnrollmentResponse();
         r.id = e.getId();
         r.learnerId = e.getLearner().getId();
@@ -43,6 +50,7 @@ public class EnrollmentResponse {
         r.completedLessons = completedLessons;
         r.totalLessons = totalLessons;
         r.completedLessonIds = completedLessonIds;
+        r.lessonWatchProgress = lessonWatchProgress;
         return r;
     }
 
@@ -60,4 +68,5 @@ public class EnrollmentResponse {
     public long getCompletedLessons() { return completedLessons; }
     public long getTotalLessons() { return totalLessons; }
     public java.util.List<Long> getCompletedLessonIds() { return completedLessonIds; }
+    public java.util.Map<Long, Integer> getLessonWatchProgress() { return lessonWatchProgress; }
 }
