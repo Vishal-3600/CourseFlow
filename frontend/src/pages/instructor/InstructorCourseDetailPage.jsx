@@ -437,7 +437,7 @@ export default function InstructorCourseDetailPage() {
                       )}
                     </div>
                     {videoUrl ? (
-                      <video controls src={resolveMediaUrl(videoUrl)} className="w-full h-32 rounded bg-black" />
+                      <video controls src={resolveMediaUrl(videoUrl)} className="w-full h-32 rounded-[12px]" />
                     ) : (
                       <label className="flex items-center justify-center h-20 rounded-lg border border-dashed border-slate-300 hover:border-[#2563eb] cursor-pointer text-xs text-[#434655] gap-1.5">
                         <Upload className="w-3.5 h-3.5" />

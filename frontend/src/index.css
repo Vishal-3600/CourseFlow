@@ -16,7 +16,26 @@
   --shadow: 0 12px 40px rgba(36, 49, 75, 0.07);
 }
 
+html.dark {
+  --bg: #0b1220;
+  --white: #111928;
+  --glass: rgba(17, 25, 40, 0.8);
+  --text: #f1f5f9;
+  --muted: #94a3b8;
+  --primary: #3b82f6;
+  --primary-light: #1e293b;
+  --border: #1e293b;
+  --shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+}
+
 @layer base {
+  html,
+  body,
+  #root {
+    overscroll-behavior: none;
+    overscroll-behavior-y: none;
+  }
+
   body {
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
     background: var(--bg);
@@ -38,6 +57,14 @@
       inset 0 1px 2px #ffffff,
       inset 0 -1px 2px #c4cbd52b,
       0 0 0 1px #c8d0dc65,
+      var(--shadow);
+  }
+
+  html.dark .glass {
+    border-color: rgba(255, 255, 255, 0.1);
+    box-shadow:
+      inset 0 1px 1px rgba(255, 255, 255, 0.06),
+      0 0 0 1px rgba(148, 163, 184, 0.12),
       var(--shadow);
   }
 
@@ -63,6 +90,14 @@
     transition: opacity 0.5s var(--ease);
   }
 
+  html.dark .liquid::before {
+    background: radial-gradient(
+      350px circle at var(--x, 50%) var(--y, 0%),
+      rgba(59, 130, 246, 0.16),
+      transparent 65%
+    );
+  }
+
   .liquid:hover::before {
     opacity: 1;
   }
@@ -73,6 +108,13 @@
       inset 0 1px 3px #ffffff,
       0 0 0 1px #bdc8d8,
       0 20px 45px #263d6314;
+  }
+
+  html.dark .liquid:hover {
+    box-shadow:
+      inset 0 1px 1px rgba(255, 255, 255, 0.1),
+      0 0 0 1px rgba(59, 130, 246, 0.35),
+      0 20px 45px rgba(0, 0, 0, 0.55);
   }
 
   .forma-btn {
@@ -86,6 +128,18 @@
   .forma-btn:hover:not(:disabled) {
     background: #e6edf8;
     border-color: #9cb3d8;
+  }
+
+  html.dark .forma-btn {
+    border-color: #334155;
+    background: #1e293b;
+    color: #f1f5f9;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 3px 8px rgba(0, 0, 0, 0.3);
+  }
+
+  html.dark .forma-btn:hover:not(:disabled) {
+    background: #283548;
+    border-color: #475569;
   }
 
   .forma-btn-primary {
@@ -106,9 +160,19 @@
     box-shadow: inset 0 2px 5px #bfcbdc40;
   }
 
+  html.dark .forma-tabs {
+    background: #111928;
+    border-color: #1e293b;
+    box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.35);
+  }
+
   .forma-tab {
     @apply px-4 py-2 rounded-[11px] text-sm font-medium whitespace-nowrap transition-all border border-transparent;
     color: #59677c;
+  }
+
+  html.dark .forma-tab {
+    color: #94a3b8;
   }
 
   .forma-tab:hover {
@@ -123,10 +187,21 @@
     box-shadow: 0 3px 8px #293c5c10;
   }
 
+  html.dark .forma-tab.active {
+    background: #1e293b;
+    border-color: #334155;
+    color: #60a5fa;
+  }
+
   .forma-progress {
     @apply h-2.5 rounded-full overflow-hidden;
     background: #e0e6ee;
     box-shadow: inset 0 2px 4px #aab8cc45;
+  }
+
+  html.dark .forma-progress {
+    background: #1e293b;
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.4);
   }
 
   .forma-progress > span {
@@ -141,6 +216,63 @@
     border: 1px solid #d7dfea;
     box-shadow: inset 2px 2px 5px #c9d2df60, inset -2px -2px 5px #ffffff;
   }
+
+  html.dark .forma-search {
+    background: #0f172a;
+    border-color: #334155;
+    box-shadow: inset 2px 2px 5px rgba(0, 0, 0, 0.4);
+  }
+}
+
+/* Global dark-mode surface & text adaptation for existing utility colors */
+html.dark body,
+html.dark .bg-\[\#edf0f5\] {
+  background-color: #0b1220 !important;
+}
+
+html.dark .text-\[\#182230\],
+html.dark .text-\[\#0b1c30\],
+html.dark .text-\[\#334155\] {
+  color: #f1f5f9 !important;
+}
+
+html.dark .text-\[\#64748b\],
+html.dark .text-\[\#434655\],
+html.dark .text-\[\#526176\],
+html.dark .text-\[\#4d556b\] {
+  color: #94a3b8 !important;
+}
+
+html.dark input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+html.dark textarea,
+html.dark select {
+  background-color: #0f172a !important;
+  color: #f1f5f9 !important;
+  border-color: #334155 !important;
+}
+
+html.dark table thead tr {
+  background-color: #111928 !important;
+  border-color: #1e293b !important;
+}
+
+html.dark table tbody tr:hover {
+  background-color: rgba(30, 41, 59, 0.5) !important;
+}
+
+html.dark .border-\[\#dce2ea\],
+html.dark .border-slate-100,
+html.dark .border-slate-200 {
+  border-color: #1e293b !important;
+}
+
+html.dark .bg-\[\#f8faff\]\/90,
+html.dark .bg-\[\#eef3fc\],
+html.dark .bg-\[\#f7f9fc\],
+html.dark .bg-white,
+html.dark .bg-white\/80,
+html.dark .bg-white\/95 {
+  background-color: #111928 !important;
 }
 
 @layer utilities {

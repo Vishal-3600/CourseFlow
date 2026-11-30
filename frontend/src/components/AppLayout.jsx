@@ -15,8 +15,11 @@ import {
   Shield,
   ChevronLeft,
   ChevronRight,
+  Sun,
+  Moon,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { useTheme } from '../context/ThemeContext';
 import api from '../api/client';
 
 export default function AppLayout({
@@ -27,6 +30,7 @@ export default function AppLayout({
   onToggleSidebar,
 }) {
   const { user, logout } = useAuth();
+  const { dark, toggleTheme } = useTheme();
   const navigate = useNavigate();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [internalCollapsed, setInternalCollapsed] = useState(false);
@@ -250,6 +254,15 @@ export default function AppLayout({
           </div>
 
           <div className="flex items-center gap-2.5">
+            <button
+              type="button"
+              onClick={toggleTheme}
+              title={dark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+              aria-label="Toggle dark mode"
+              className="w-9 h-9 rounded-[12px] border border-[#d0d8e4] dark:border-slate-700 bg-[#f7f9fc] dark:bg-slate-800 text-[#34445b] dark:text-slate-200 flex items-center justify-center hover:bg-[#e5edfc] dark:hover:bg-slate-700 transition-colors"
+            >
+              {dark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+            </button>
             {isInstructor && (
               <Link to="/instructor/courses/new" className="forma-btn-primary !py-2 !px-3.5 text-xs">
                 <Plus className="w-4 h-4" />

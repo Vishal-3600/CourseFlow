@@ -13,12 +13,16 @@ import {
   Upload,
   Download,
   List,
+  Sun,
+  Moon,
 } from 'lucide-react';
 import StatusBadge from '../../components/StatusBadge';
+import { useTheme } from '../../context/ThemeContext';
 import api, { resolveMediaUrl } from '../../api/client';
 
 export default function CourseLearningPlayerPage() {
   const { courseId } = useParams();
+  const { dark, toggleTheme } = useTheme();
   const [course, setCourse] = useState(null);
   const [lessons, setLessons] = useState([]);
   const [enrollment, setEnrollment] = useState(null);
@@ -248,6 +252,15 @@ export default function CourseLearningPlayerPage() {
           </div>
 
           <div className="flex items-center gap-2.5">
+            <button
+              type="button"
+              onClick={toggleTheme}
+              title={dark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+              aria-label="Toggle dark mode"
+              className="forma-btn !p-2"
+            >
+              {dark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+            </button>
             {enrollment && <StatusBadge status={enrollment.progressStatus} />}
             <button
               type="button"
@@ -363,9 +376,9 @@ export default function CourseLearningPlayerPage() {
                     </h1>
                     <p className="text-xs text-[#64748b] mt-1">{course?.instructorName}</p>
 
-                    {/* Dark-Framed Video Player */}
+                    {/* Clean Video Player (no dark outer border/frame) */}
                     {selectedLesson.videoUrl && (
-                      <div className="mt-5 rounded-[22px] bg-[#142236] p-2 border border-[#34455b] shadow-[0_15px_35px_#1d2b4820]">
+                      <div className="mt-5 rounded-[18px] overflow-hidden">
                         <video
                           controls
                           playsInline
@@ -381,7 +394,7 @@ export default function CourseLearningPlayerPage() {
                           }}
                           onEnded={handleVideoEnded}
                           src={resolveMediaUrl(selectedLesson.videoUrl)}
-                          className="w-full rounded-[15px] aspect-video bg-[#101b2b]"
+                          className="w-full rounded-[18px] aspect-video block"
                         />
                       </div>
                     )}
