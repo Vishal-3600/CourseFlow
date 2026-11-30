@@ -1,13 +1,13 @@
 package com.courseflow.service;
 
-import com.courseflow.dto.AuthResponse;
-import com.courseflow.dto.LoginRequest;
-import com.courseflow.dto.RegisterRequest;
-import com.courseflow.dto.UserResponse;
+import com.courseflow.dto.*;
+import com.courseflow.entity.PlatformAuditLog;
 import com.courseflow.entity.Role;
 import com.courseflow.entity.User;
+import com.courseflow.exception.BusinessRuleException;
 import com.courseflow.exception.ConflictException;
 import com.courseflow.exception.ResourceNotFoundException;
+import com.courseflow.repository.PlatformAuditLogRepository;
 import com.courseflow.repository.UserRepository;
 import com.courseflow.security.CustomUserDetails;
 import com.courseflow.security.JwtTokenProvider;
@@ -25,16 +25,19 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
     private final AuthenticationManager authenticationManager;
     private final JwtTokenProvider jwtTokenProvider;
+    private final PlatformAuditLogRepository auditLogRepository;
 
     public AuthService(
             UserRepository userRepository,
             PasswordEncoder passwordEncoder,
             AuthenticationManager authenticationManager,
-            JwtTokenProvider jwtTokenProvider) {
+            JwtTokenProvider jwtTokenProvider,
+            PlatformAuditLogRepository auditLogRepository) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.authenticationManager = authenticationManager;
         this.jwtTokenProvider = jwtTokenProvider;
+        this.auditLogRepository = auditLogRepository;
     }
 
     /**
@@ -77,6 +80,42 @@ public class AuthService {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found."));
         return UserResponse.from(user);
+    }
+
+    @Transactional
+    public UserResponse updateProfile(Long userId, UpdateProfileRequest request) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found."));
+        String normalizedEmail = normalizeEmail(request.getEmail());
+        if (!user.getEmail().equalsIgnoreCase(normalizedEmail)
+                && userRepository.existsByEmailIgnoreCase(normalizedEmail)) {
+            throw new ConflictException("An account with this email already exists.");
+        }
+
+        user.setName(request.getName().trim());
+        user.setEmail(normalizedEmail);
+        user = userRepository.save(user);
+
+        auditLogRepository.save(new PlatformAuditLog(
+                user, "PROFILE_UPDATED", "ACCOUNT", user.getId(),
+                "Updated profile for " + user.getEmail()));
+
+        return UserResponse.from(user);
+    }
+
+    @Transactional
+    public void changePassword(Long userId, ChangePasswordRequest request) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found."));
+        if (!passwordEncoder.matches(request.getCurrentPassword(), user.getPasswordHash())) {
+            throw new BusinessRuleException("Current password is incorrect.");
+        }
+        user.setPasswordHash(passwordEncoder.encode(request.getNewPassword()));
+        userRepository.save(user);
+
+        auditLogRepository.save(new PlatformAuditLog(
+                user, "PASSWORD_CHANGED", "ACCOUNT", user.getId(),
+                "Password changed by " + user.getEmail()));
     }
 
     private String normalizeEmail(String email) {

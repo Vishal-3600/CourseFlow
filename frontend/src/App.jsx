@@ -21,6 +21,12 @@ import CourseCataloguePage from './pages/learner/CourseCataloguePage';
 import MyLearningPage from './pages/learner/MyLearningPage';
 import CourseLearningPlayerPage from './pages/learner/CourseLearningPlayerPage';
 
+import AccountSettingsPage from './pages/AccountSettingsPage';
+import AdminDashboardPage from './pages/admin/AdminDashboardPage';
+import AdminUsersPage from './pages/admin/AdminUsersPage';
+import AdminCoursesPage from './pages/admin/AdminCoursesPage';
+import AdminAuditLogsPage from './pages/admin/AdminAuditLogsPage';
+
 function App() {
   useEffect(() => {
     const onPointerMove = (e) => {
@@ -139,6 +145,50 @@ function App() {
             element={
               <ProtectedRoute allowedRoles={['LEARNER']}>
                 <CourseLearningPlayerPage />
+              </ProtectedRoute>
+            }
+          />
+
+          {/* Admin Routes */}
+          <Route
+            path="/admin/dashboard"
+            element={
+              <ProtectedRoute allowedRoles={['ADMIN']}>
+                <AdminDashboardPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/users"
+            element={
+              <ProtectedRoute allowedRoles={['ADMIN']}>
+                <AdminUsersPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/courses"
+            element={
+              <ProtectedRoute allowedRoles={['ADMIN']}>
+                <AdminCoursesPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/audit"
+            element={
+              <ProtectedRoute allowedRoles={['ADMIN']}>
+                <AdminAuditLogsPage />
+              </ProtectedRoute>
+            }
+          />
+
+          {/* Shared Account Settings */}
+          <Route
+            path="/settings"
+            element={
+              <ProtectedRoute allowedRoles={['ADMIN', 'INSTRUCTOR', 'LEARNER']}>
+                <AccountSettingsPage />
               </ProtectedRoute>
             }
           />

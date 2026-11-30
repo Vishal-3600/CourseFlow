@@ -13,9 +13,16 @@ export default function LoginPage() {
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
+  const roleHome = (role) =>
+    role === 'ADMIN'
+      ? '/admin/dashboard'
+      : role === 'INSTRUCTOR'
+      ? '/instructor/dashboard'
+      : '/learner/my-learning';
+
   useEffect(() => {
     if (user) {
-      navigate(user.role === 'INSTRUCTOR' ? '/instructor/dashboard' : '/learner/my-learning', { replace: true });
+      navigate(roleHome(user.role), { replace: true });
     }
   }, [user, navigate]);
 
@@ -25,8 +32,7 @@ export default function LoginPage() {
     setSubmitting(true);
     try {
       const data = await login(email, password);
-      const role = data.user?.role;
-      navigate(role === 'INSTRUCTOR' ? '/instructor/dashboard' : '/learner/my-learning', { replace: true });
+      navigate(roleHome(data.user?.role), { replace: true });
     } catch (err) {
       setError(err.response?.data?.message || 'Invalid email or password.');
     } finally {

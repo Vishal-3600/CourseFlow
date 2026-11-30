@@ -17,6 +17,8 @@ import {
   ChevronRight,
   Sun,
   Moon,
+  Settings,
+  Users,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
@@ -45,6 +47,7 @@ export default function AppLayout({
     }
   };
 
+  const isAdmin = user?.role === 'ADMIN';
   const isInstructor = user?.role === 'INSTRUCTOR';
 
   useEffect(() => {
@@ -60,6 +63,14 @@ export default function AppLayout({
     navigate('/login');
   };
 
+  const adminNav = [
+    { to: '/admin/dashboard', label: 'Analytics', icon: LayoutDashboard },
+    { to: '/admin/users', label: 'Users', icon: Users },
+    { to: '/admin/courses', label: 'All Courses', icon: BookOpen },
+    { to: '/admin/audit', label: 'Audit Logs', icon: History },
+    { to: '/settings', label: 'Account Settings', icon: Settings },
+  ];
+
   const instructorNav = [
     { to: '/instructor/dashboard', label: 'Dashboard', icon: LayoutDashboard },
     { to: '/instructor/courses', label: 'Courses', icon: BookOpen },
@@ -67,21 +78,26 @@ export default function AppLayout({
     { to: '/instructor/alerts', label: 'Inactivity Alerts', icon: AlertTriangle, badge: alertCount },
     { to: '/instructor/activity', label: 'Activity History', icon: History },
     { to: '/instructor/instructors', label: 'Instructors', icon: Shield },
+    { to: '/settings', label: 'Account Settings', icon: Settings },
   ];
 
   const learnerNav = [
     { to: '/learner/my-learning', label: 'My Learning', icon: GraduationCap },
     { to: '/learner/catalogue', label: 'Course Catalogue', icon: Compass },
+    { to: '/settings', label: 'Account Settings', icon: Settings },
   ];
 
-  const navItems = isInstructor ? instructorNav : learnerNav;
+  const navItems = isAdmin ? adminNav : isInstructor ? instructorNav : learnerNav;
+  const homePath = isAdmin ? '/admin/dashboard' : isInstructor ? '/instructor/dashboard' : '/learner/my-learning';
+  const workspaceSubtitle = isAdmin ? 'Admin Console' : isInstructor ? 'Instructor Studio' : 'Learning platform';
+  const workspaceLabel = isAdmin ? 'Admin Control' : isInstructor ? 'Instructor Ops' : 'Workspace';
 
   const SidebarContent = ({ collapsed = false }) => (
     <div className="flex flex-col justify-between h-full">
       <div>
         <div className={`flex items-center pb-5 ${collapsed ? 'justify-center px-1' : 'justify-between px-2.5'}`}>
           <Link
-            to={isInstructor ? '/instructor/dashboard' : '/learner/my-learning'}
+            to={homePath}
             className="flex items-center gap-3 overflow-hidden"
             title="CourseFlow"
           >
@@ -94,7 +110,7 @@ export default function AppLayout({
                   courseflow.
                 </div>
                 <div className="text-[11px] text-[#64748b]">
-                  {isInstructor ? 'Instructor Studio' : 'Learning platform'}
+                  {workspaceSubtitle}
                 </div>
               </div>
             )}
@@ -135,7 +151,7 @@ export default function AppLayout({
 
         {!collapsed && (
           <div className="text-[10px] font-bold tracking-[1.5px] text-[#7d899b] px-3 py-2 uppercase">
-            {isInstructor ? 'Instructor Ops' : 'Workspace'}
+            {workspaceLabel}
           </div>
         )}
 

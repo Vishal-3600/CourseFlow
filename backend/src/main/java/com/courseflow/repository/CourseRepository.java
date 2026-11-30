@@ -14,6 +14,10 @@ import java.util.Optional;
 public interface CourseRepository extends JpaRepository<Course, Long>, JpaSpecificationExecutor<Course> {
     Optional<Course> findByIdAndInstructorId(Long id, Long instructorId);
     long countByInstructorIdAndStatus(Long instructorId, CourseStatus status);
+    long countByStatus(CourseStatus status);
+
+    @EntityGraph(attributePaths = {"instructor"})
+    java.util.List<Course> findAllByOrderByCreatedAtDesc();
 
     @Override
     @EntityGraph(attributePaths = {"instructor"})

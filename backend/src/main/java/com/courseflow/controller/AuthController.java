@@ -1,9 +1,6 @@
 package com.courseflow.controller;
 
-import com.courseflow.dto.AuthResponse;
-import com.courseflow.dto.LoginRequest;
-import com.courseflow.dto.RegisterRequest;
-import com.courseflow.dto.UserResponse;
+import com.courseflow.dto.*;
 import com.courseflow.security.CustomUserDetails;
 import com.courseflow.service.AuthService;
 import jakarta.validation.Valid;
@@ -37,6 +34,21 @@ public class AuthController {
     @GetMapping("/me")
     public ResponseEntity<UserResponse> me(@AuthenticationPrincipal CustomUserDetails currentUser) {
         return ResponseEntity.ok(authService.getCurrentUser(currentUser.getId()));
+    }
+
+    @PutMapping("/profile")
+    public ResponseEntity<UserResponse> updateProfile(
+            @Valid @RequestBody UpdateProfileRequest request,
+            @AuthenticationPrincipal CustomUserDetails currentUser) {
+        return ResponseEntity.ok(authService.updateProfile(currentUser.getId(), request));
+    }
+
+    @PostMapping("/change-password")
+    public ResponseEntity<Map<String, String>> changePassword(
+            @Valid @RequestBody ChangePasswordRequest request,
+            @AuthenticationPrincipal CustomUserDetails currentUser) {
+        authService.changePassword(currentUser.getId(), request);
+        return ResponseEntity.ok(Map.of("message", "Password updated successfully."));
     }
 
     @PostMapping("/logout")

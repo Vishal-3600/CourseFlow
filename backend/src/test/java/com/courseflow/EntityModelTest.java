@@ -14,7 +14,8 @@ class EntityModelTest {
 
     @Test
     void enumsMatchPrdValues() {
-        assertEquals(2, Role.values().length);
+        assertEquals(3, Role.values().length);
+        assertNotNull(Role.valueOf("ADMIN"));
         assertNotNull(Role.valueOf("INSTRUCTOR"));
         assertNotNull(Role.valueOf("LEARNER"));
 
