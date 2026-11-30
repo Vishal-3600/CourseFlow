@@ -24,6 +24,7 @@ import {
   Cell,
 } from 'recharts';
 import AppLayout from '../../components/AppLayout';
+import LearnerPulseSection from '../../components/LearnerPulseSection';
 import api from '../../api/client';
 
 const PIE_COLORS = ['#64748B', '#F59E0B', '#10B981'];
@@ -33,6 +34,7 @@ export default function InstructorDashboardPage() {
   const [byCourse, setByCourse] = useState([]);
   const [breakdown, setBreakdown] = useState(null);
   const [eightWeeks, setEightWeeks] = useState([]);
+  const [pulse, setPulse] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -43,13 +45,15 @@ export default function InstructorDashboardPage() {
       api.get('/dashboard/enrollments-by-course'),
       api.get('/dashboard/progress-breakdown'),
       api.get('/dashboard/completions-eight-weeks'),
+      api.get('/dashboard/learner-pulse'),
     ])
-      .then(([sumRes, courseRes, breakRes, weekRes]) => {
+      .then(([sumRes, courseRes, breakRes, weekRes, pulseRes]) => {
         if (!active) return;
         setSummary(sumRes.data);
         setByCourse(courseRes.data);
         setBreakdown(breakRes.data);
         setEightWeeks(weekRes.data);
+        setPulse(pulseRes.data);
       })
       .catch((err) => {
         if (!active) return;
@@ -259,7 +263,7 @@ export default function InstructorDashboardPage() {
           </div>
 
           {/* Enrollments by Course */}
-          <div className="glass p-6">
+          <div className="glass p-6 mb-6">
             <div className="flex items-center justify-between mb-4">
               <div>
                 <h2 className="text-base font-bold text-[#182230]">Enrollments by Course</h2>
@@ -287,6 +291,54 @@ export default function InstructorDashboardPage() {
               </div>
             )}
           </div>
+
+          {/* Per-Course Health Breakdown */}
+          {pulse?.courses?.length > 0 && (
+            <div className="glass p-6 mb-6">
+              <div className="mb-4">
+                <h2 className="text-base font-bold text-[#182230]">Course-by-Course Learner Status</h2>
+                <p className="text-xs text-[#64748b]">
+                  At-a-glance breakdown of finished, partway through, and gone quiet learners per course
+                </p>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
+                {pulse.courses.map((c) => (
+                  <Link
+                    key={c.courseId}
+                    to={`/instructor/courses/${c.courseId}`}
+                    className="p-4 rounded-[14px] border border-[#dce2ea] bg-white/50 hover:bg-white transition flex flex-col gap-2.5"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-sm font-bold text-[#182230] truncate">{c.courseTitle}</span>
+                      <span className="text-xs font-semibold text-[#64748b] shrink-0">
+                        {c.totalLearners} enrolled
+                      </span>
+                    </div>
+                    <div className="flex flex-wrap gap-1.5 text-[11px] font-semibold">
+                      <span className="px-2 py-0.5 rounded-full bg-[#dcf5e6] text-[#116b37]">
+                        {c.finishedCount} Finished
+                      </span>
+                      <span className="px-2 py-0.5 rounded-full bg-amber-50 text-amber-700">
+                        {c.partwayCount} Partway
+                      </span>
+                      <span className="px-2 py-0.5 rounded-full bg-rose-50 text-rose-700">
+                        {c.quietCount} Quiet
+                      </span>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Learner Pulse Across All Courses */}
+          <LearnerPulseSection
+            title="Learner Pulse Across Courses"
+            subtitle="See exactly who has finished, who is partway through, and who has gone quiet (14+ days inactive)."
+            learners={pulse?.learners || []}
+            courses={pulse?.courses || []}
+            showCourseColumn
+          />
         </>
       )}
     </AppLayout>

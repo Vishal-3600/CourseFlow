@@ -9,6 +9,8 @@ import com.courseflow.entity.ProgressStatus;
 import com.courseflow.entity.Role;
 import com.courseflow.repository.CourseRepository;
 import com.courseflow.repository.EnrollmentRepository;
+import com.courseflow.repository.LessonProgressRepository;
+import com.courseflow.repository.LessonRepository;
 import com.courseflow.repository.UserRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -30,6 +32,8 @@ class DashboardServiceTest {
     @Mock private UserRepository userRepository;
     @Mock private CourseRepository courseRepository;
     @Mock private EnrollmentRepository enrollmentRepository;
+    @Mock private LessonRepository lessonRepository;
+    @Mock private LessonProgressRepository lessonProgressRepository;
 
     @InjectMocks
     private DashboardService dashboardService;

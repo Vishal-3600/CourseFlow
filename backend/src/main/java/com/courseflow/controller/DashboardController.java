@@ -2,6 +2,7 @@ package com.courseflow.controller;
 
 import com.courseflow.dto.CourseEnrollmentCountResponse;
 import com.courseflow.dto.DashboardSummaryResponse;
+import com.courseflow.dto.LearnerPulseResponse;
 import com.courseflow.dto.ProgressBreakdownResponse;
 import com.courseflow.dto.WeeklyCompletionResponse;
 import com.courseflow.security.CustomUserDetails;
@@ -47,5 +48,11 @@ public class DashboardController {
     public ResponseEntity<List<WeeklyCompletionResponse>> completionsEightWeeks(
             @AuthenticationPrincipal CustomUserDetails user) {
         return ResponseEntity.ok(dashboardService.getCompletionsEightWeeks(user.getId()));
+    }
+
+    @GetMapping("/learner-pulse")
+    public ResponseEntity<LearnerPulseResponse> learnerPulse(
+            @AuthenticationPrincipal CustomUserDetails user) {
+        return ResponseEntity.ok(dashboardService.getLearnerPulse(user.getId()));
     }
 }

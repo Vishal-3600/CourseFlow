@@ -23,12 +23,14 @@ import {
 import AppLayout from '../../components/AppLayout';
 import StatusBadge from '../../components/StatusBadge';
 import ConfirmDialog from '../../components/ConfirmDialog';
+import LearnerPulseSection from '../../components/LearnerPulseSection';
 import api, { resolveMediaUrl } from '../../api/client';
 
 export default function InstructorCourseDetailPage() {
   const { courseId } = useParams();
   const [course, setCourse] = useState(null);
   const [lessons, setLessons] = useState([]);
+  const [enrollments, setEnrollments] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [feedback, setFeedback] = useState('');
@@ -58,12 +60,14 @@ export default function InstructorCourseDetailPage() {
     setLoading(true);
     setError('');
     try {
-      const [cRes, lRes] = await Promise.all([
+      const [cRes, lRes, eRes] = await Promise.all([
         api.get(`/courses/${courseId}`),
         api.get(`/courses/${courseId}/lessons`),
+        api.get(`/courses/${courseId}/enrollments`),
       ]);
       setCourse(cRes.data);
       setLessons(lRes.data);
+      setEnrollments(eRes.data || []);
     } catch (err) {
       setError(err.response?.data?.message || 'Failed to load course details.');
     } finally {
@@ -370,6 +374,13 @@ export default function InstructorCourseDetailPage() {
               </div>
             </div>
           </div>
+
+          {/* Learner Progress at a Glance */}
+          <LearnerPulseSection
+            title="Learner Progress in This Course"
+            subtitle="See who has finished, who is partway through, and who has gone quiet (14+ days inactive)."
+            learners={enrollments}
+          />
 
           {/* Lesson Management Section */}
           <div className="glass p-6">
