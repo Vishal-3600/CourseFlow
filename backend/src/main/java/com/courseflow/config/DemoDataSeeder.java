@@ -46,10 +46,6 @@ public class DemoDataSeeder implements CommandLineRunner {
     @Override
     @Transactional
     public void run(String... args) {
-        if (courseRepository.count() > 0) {
-            return; // Idempotent: do not duplicate or overwrite existing data
-        }
-
         User instructor = userRepository.findByEmailIgnoreCase("instructor@courseflow.demo")
                 .orElseGet(() -> userRepository.save(new User(
                         "Alex Morgan",
@@ -59,6 +55,10 @@ public class DemoDataSeeder implements CommandLineRunner {
                 )));
 
         User alice = createLearnerIfAbsent("Alice Johnson", "alice@courseflow.demo");
+
+        if (courseRepository.count() > 0) {
+            return; // Idempotent: do not duplicate or overwrite existing courses
+        }
         User bob = createLearnerIfAbsent("Bob Chen", "bob@courseflow.demo");
         User charlie = createLearnerIfAbsent("Charlie Patel", "charlie@courseflow.demo");
 

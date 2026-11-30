@@ -1,7 +1,28 @@
 import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { GraduationCap, Mail, Lock, Eye, EyeOff, ArrowRight, AlertCircle } from 'lucide-react';
+import { GraduationCap, Mail, Lock, Eye, EyeOff, ArrowRight, AlertCircle, User, BookOpen, ShieldCheck } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+
+const DEMO_ACCOUNTS = [
+  {
+    role: 'Learner',
+    email: 'alice@courseflow.demo',
+    password: 'DemoLearner123!',
+    icon: User,
+  },
+  {
+    role: 'Instructor',
+    email: 'instructor@courseflow.demo',
+    password: 'DemoInstructor123!',
+    icon: BookOpen,
+  },
+  {
+    role: 'Admin',
+    email: 'admin@courseflow.demo',
+    password: 'DemoAdmin123!',
+    icon: ShieldCheck,
+  },
+];
 
 export default function LoginPage() {
   const { user, login } = useAuth();
@@ -12,6 +33,7 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [demoLoadingRole, setDemoLoadingRole] = useState('');
 
   const roleHome = (role) =>
     role === 'ADMIN'
@@ -37,6 +59,19 @@ export default function LoginPage() {
       setError(err.response?.data?.message || 'Invalid email or password.');
     } finally {
       setSubmitting(false);
+    }
+  };
+
+  const handleDemoLogin = async (account) => {
+    setError('');
+    setDemoLoadingRole(account.role);
+    try {
+      const data = await login(account.email, account.password);
+      navigate(roleHome(data.user?.role), { replace: true });
+    } catch (err) {
+      setError(err.response?.data?.message || `Demo ${account.role} login failed.`);
+    } finally {
+      setDemoLoadingRole('');
     }
   };
 
@@ -120,11 +155,36 @@ export default function LoginPage() {
                 </div>
               </div>
 
-              <button type="submit" disabled={submitting} className="forma-btn-primary w-full mt-2">
+              <button type="submit" disabled={submitting || Boolean(demoLoadingRole)} className="forma-btn-primary w-full mt-2">
                 <span>{submitting ? 'Signing in...' : 'Sign in to CourseFlow'}</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
             </form>
+
+            <div className="mt-5 pt-5 border-t border-[#dce2ea]">
+              <div className="text-[11px] font-bold tracking-[1.4px] text-[#64748b] uppercase text-center mb-3">
+                Quick Demo Access (One-Click)
+              </div>
+              <div className="grid grid-cols-3 gap-2.5">
+                {DEMO_ACCOUNTS.map((account) => {
+                  const Icon = account.icon;
+                  const isLoading = demoLoadingRole === account.role;
+                  return (
+                    <button
+                      key={account.role}
+                      type="button"
+                      disabled={submitting || Boolean(demoLoadingRole)}
+                      onClick={() => handleDemoLogin(account)}
+                      className="forma-btn !py-2.5 !px-2 text-xs flex flex-col items-center justify-center gap-1 disabled:opacity-60"
+                      title={`Sign in as ${account.role} (${account.email})`}
+                    >
+                      <Icon className="w-4 h-4 text-[#245bd6]" />
+                      <span>{isLoading ? 'Loading...' : account.role}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
 
             <div className="mt-6 pt-5 border-t border-[#dce2ea] text-center">
               <p className="text-xs text-[#64748b]">
