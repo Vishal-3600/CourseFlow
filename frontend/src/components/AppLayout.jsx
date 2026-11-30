@@ -19,6 +19,7 @@ import {
   Moon,
   Settings,
   Users,
+  UserCheck,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
@@ -37,6 +38,7 @@ export default function AppLayout({
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [internalCollapsed, setInternalCollapsed] = useState(false);
   const [alertCount, setAlertCount] = useState(0);
+  const [pendingRequestCount, setPendingRequestCount] = useState(0);
 
   const isCollapsed = controlledCollapsed !== undefined ? controlledCollapsed : internalCollapsed;
   const toggleCollapse = () => {
@@ -56,7 +58,12 @@ export default function AppLayout({
         .then((res) => setAlertCount(res.data?.activeCount ?? 0))
         .catch(() => {});
     }
-  }, [isInstructor]);
+    if (isAdmin) {
+      api.get('/admin/profile-change-requests/pending-count')
+        .then((res) => setPendingRequestCount(res.data?.pendingCount ?? 0))
+        .catch(() => {});
+    }
+  }, [isInstructor, isAdmin]);
 
   const handleLogout = () => {
     logout();
@@ -66,6 +73,7 @@ export default function AppLayout({
   const adminNav = [
     { to: '/admin/dashboard', label: 'Analytics', icon: LayoutDashboard },
     { to: '/admin/users', label: 'Users', icon: Users },
+    { to: '/admin/requests', label: 'Profile Requests', icon: UserCheck, badge: pendingRequestCount },
     { to: '/admin/courses', label: 'All Courses', icon: BookOpen },
     { to: '/admin/audit', label: 'Audit Logs', icon: History },
     { to: '/settings', label: 'Account Settings', icon: Settings },
@@ -77,7 +85,6 @@ export default function AppLayout({
     { to: '/instructor/enrollments', label: 'Enrollments', icon: UserPlus },
     { to: '/instructor/alerts', label: 'Inactivity Alerts', icon: AlertTriangle, badge: alertCount },
     { to: '/instructor/activity', label: 'Activity History', icon: History },
-    { to: '/instructor/instructors', label: 'Instructors', icon: Shield },
     { to: '/settings', label: 'Account Settings', icon: Settings },
   ];
 

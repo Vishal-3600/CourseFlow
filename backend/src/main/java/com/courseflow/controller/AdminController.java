@@ -2,6 +2,7 @@ package com.courseflow.controller;
 
 import com.courseflow.dto.*;
 import com.courseflow.entity.CourseStatus;
+import com.courseflow.entity.ProfileChangeStatus;
 import com.courseflow.entity.Role;
 import com.courseflow.security.CustomUserDetails;
 import com.courseflow.service.AdminService;
@@ -13,6 +14,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/admin")
@@ -84,5 +86,32 @@ public class AdminController {
     @GetMapping("/audit-logs")
     public ResponseEntity<List<PlatformAuditLogResponse>> auditLogs() {
         return ResponseEntity.ok(adminService.getAuditLogs());
+    }
+
+    @GetMapping("/profile-change-requests")
+    public ResponseEntity<List<ProfileChangeRequestResponse>> listProfileChangeRequests(
+            @RequestParam(required = false) ProfileChangeStatus status) {
+        return ResponseEntity.ok(adminService.listProfileChangeRequests(status));
+    }
+
+    @GetMapping("/profile-change-requests/pending-count")
+    public ResponseEntity<Map<String, Long>> pendingProfileChangeRequestCount() {
+        return ResponseEntity.ok(Map.of("pendingCount", adminService.getPendingProfileChangeRequestCount()));
+    }
+
+    @PostMapping("/profile-change-requests/{requestId}/approve")
+    public ResponseEntity<ProfileChangeRequestResponse> approveProfileChangeRequest(
+            @PathVariable Long requestId,
+            @Valid @RequestBody(required = false) ProfileChangeReviewDto reviewDto,
+            @AuthenticationPrincipal CustomUserDetails admin) {
+        return ResponseEntity.ok(adminService.approveProfileChangeRequest(requestId, reviewDto, admin.getId()));
+    }
+
+    @PostMapping("/profile-change-requests/{requestId}/reject")
+    public ResponseEntity<ProfileChangeRequestResponse> rejectProfileChangeRequest(
+            @PathVariable Long requestId,
+            @Valid @RequestBody(required = false) ProfileChangeReviewDto reviewDto,
+            @AuthenticationPrincipal CustomUserDetails admin) {
+        return ResponseEntity.ok(adminService.rejectProfileChangeRequest(requestId, reviewDto, admin.getId()));
     }
 }

@@ -23,6 +23,8 @@ public class AdminService {
     private final EnrollmentRepository enrollmentRepository;
     private final CourseActivityLogRepository courseActivityLogRepository;
     private final PlatformAuditLogRepository platformAuditLogRepository;
+    private final ProfileChangeRequestRepository profileChangeRequestRepository;
+    private final EmailNotificationService emailNotificationService;
     private final PasswordEncoder passwordEncoder;
 
     public AdminService(UserRepository userRepository,
@@ -31,6 +33,8 @@ public class AdminService {
                         EnrollmentRepository enrollmentRepository,
                         CourseActivityLogRepository courseActivityLogRepository,
                         PlatformAuditLogRepository platformAuditLogRepository,
+                        ProfileChangeRequestRepository profileChangeRequestRepository,
+                        EmailNotificationService emailNotificationService,
                         PasswordEncoder passwordEncoder) {
         this.userRepository = userRepository;
         this.courseRepository = courseRepository;
@@ -38,6 +42,8 @@ public class AdminService {
         this.enrollmentRepository = enrollmentRepository;
         this.courseActivityLogRepository = courseActivityLogRepository;
         this.platformAuditLogRepository = platformAuditLogRepository;
+        this.profileChangeRequestRepository = profileChangeRequestRepository;
+        this.emailNotificationService = emailNotificationService;
         this.passwordEncoder = passwordEncoder;
     }
 
@@ -269,6 +275,97 @@ public class AdminService {
                 .stream()
                 .map(PlatformAuditLogResponse::from)
                 .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<ProfileChangeRequestResponse> listProfileChangeRequests(ProfileChangeStatus status) {
+        List<ProfileChangeRequest> requests = (status != null)
+                ? profileChangeRequestRepository.findByStatusOrderByCreatedAtDesc(status)
+                : profileChangeRequestRepository.findAllByOrderByCreatedAtDesc();
+        return requests.stream()
+                .map(ProfileChangeRequestResponse::from)
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public long getPendingProfileChangeRequestCount() {
+        return profileChangeRequestRepository.countByStatus(ProfileChangeStatus.PENDING);
+    }
+
+    @Transactional
+    public ProfileChangeRequestResponse approveProfileChangeRequest(
+            Long requestId, ProfileChangeReviewDto reviewDto, Long adminId) {
+        User admin = getUserOrThrow(adminId);
+        ProfileChangeRequest req = profileChangeRequestRepository.findById(requestId)
+                .orElseThrow(() -> new ResourceNotFoundException("Profile change request not found."));
+
+        if (req.getStatus() != ProfileChangeStatus.PENDING) {
+            throw new BusinessRuleException("Only pending profile change requests can be approved.");
+        }
+
+        User user = req.getUser();
+        String previousEmail = user.getEmail();
+        String newEmail = req.getRequestedEmail().trim().toLowerCase();
+
+        if (!user.getEmail().equalsIgnoreCase(newEmail)
+                && userRepository.existsByEmailIgnoreCase(newEmail)) {
+            throw new ConflictException("Cannot approve: the requested email is already in use.");
+        }
+
+        user.setName(req.getRequestedName().trim());
+        user.setEmail(newEmail);
+        userRepository.save(user);
+
+        req.setStatus(ProfileChangeStatus.APPROVED);
+        req.setReviewedBy(admin);
+        req.setReviewNote(reviewDto != null && reviewDto.getReviewNote() != null
+                ? reviewDto.getReviewNote().trim() : null);
+        req.setReviewedAt(java.time.Instant.now());
+        req = profileChangeRequestRepository.save(req);
+
+        platformAuditLogRepository.save(new PlatformAuditLog(
+                admin,
+                "PROFILE_CHANGE_APPROVED",
+                "PROFILE_CHANGE_REQUEST",
+                req.getId(),
+                "Approved profile change for " + previousEmail + " -> " + newEmail));
+
+        emailNotificationService.sendProfileChangeApprovedEmail(
+                newEmail, previousEmail, user.getName(), newEmail);
+
+        return ProfileChangeRequestResponse.from(req);
+    }
+
+    @Transactional
+    public ProfileChangeRequestResponse rejectProfileChangeRequest(
+            Long requestId, ProfileChangeReviewDto reviewDto, Long adminId) {
+        User admin = getUserOrThrow(adminId);
+        ProfileChangeRequest req = profileChangeRequestRepository.findById(requestId)
+                .orElseThrow(() -> new ResourceNotFoundException("Profile change request not found."));
+
+        if (req.getStatus() != ProfileChangeStatus.PENDING) {
+            throw new BusinessRuleException("Only pending profile change requests can be rejected.");
+        }
+
+        String note = reviewDto != null && reviewDto.getReviewNote() != null
+                ? reviewDto.getReviewNote().trim() : null;
+        req.setStatus(ProfileChangeStatus.REJECTED);
+        req.setReviewedBy(admin);
+        req.setReviewNote(note);
+        req.setReviewedAt(java.time.Instant.now());
+        req = profileChangeRequestRepository.save(req);
+
+        platformAuditLogRepository.save(new PlatformAuditLog(
+                admin,
+                "PROFILE_CHANGE_REJECTED",
+                "PROFILE_CHANGE_REQUEST",
+                req.getId(),
+                "Rejected profile change for " + req.getCurrentEmail()));
+
+        emailNotificationService.sendProfileChangeRejectedEmail(
+                req.getCurrentEmail(), req.getCurrentName(), note);
+
+        return ProfileChangeRequestResponse.from(req);
     }
 
     private User getUserOrThrow(Long id) {

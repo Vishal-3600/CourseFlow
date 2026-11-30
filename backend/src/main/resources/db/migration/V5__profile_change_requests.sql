@@ -1,0 +1,20 @@
+CREATE TABLE profile_change_requests (
+    id BIGINT NOT NULL AUTO_INCREMENT,
+    user_id BIGINT NOT NULL,
+    current_name VARCHAR(120) NOT NULL,
+    current_email VARCHAR(255) NOT NULL,
+    requested_name VARCHAR(120) NOT NULL,
+    requested_email VARCHAR(255) NOT NULL,
+    reason VARCHAR(500) NULL,
+    status VARCHAR(20) NOT NULL DEFAULT 'PENDING',
+    reviewed_by_id BIGINT NULL,
+    review_note VARCHAR(500) NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    reviewed_at TIMESTAMP NULL,
+    PRIMARY KEY (id),
+    CONSTRAINT fk_pcr_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE,
+    CONSTRAINT fk_pcr_reviewer FOREIGN KEY (reviewed_by_id) REFERENCES users (id) ON DELETE SET NULL,
+    CONSTRAINT chk_pcr_status CHECK (status IN ('PENDING', 'APPROVED', 'REJECTED')),
+    INDEX idx_pcr_user_status (user_id, status),
+    INDEX idx_pcr_status_created (status, created_at)
+);

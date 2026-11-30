@@ -13,7 +13,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/instructors")
-@PreAuthorize("hasRole('INSTRUCTOR')")
+@PreAuthorize("hasRole('ADMIN')")
 public class InstructorController {
 
     private final InstructorService instructorService;

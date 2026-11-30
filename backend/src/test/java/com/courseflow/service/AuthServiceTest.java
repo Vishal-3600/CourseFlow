@@ -7,6 +7,7 @@ import com.courseflow.entity.Role;
 import com.courseflow.entity.User;
 import com.courseflow.exception.ConflictException;
 import com.courseflow.repository.PlatformAuditLogRepository;
+import com.courseflow.repository.ProfileChangeRequestRepository;
 import com.courseflow.repository.UserRepository;
 import com.courseflow.security.CustomUserDetails;
 import com.courseflow.security.JwtTokenProvider;
@@ -41,6 +42,12 @@ class AuthServiceTest {
     @Mock
     private PlatformAuditLogRepository auditLogRepository;
 
+    @Mock
+    private ProfileChangeRequestRepository profileChangeRequestRepository;
+
+    @Mock
+    private EmailNotificationService emailNotificationService;
+
     private PasswordEncoder passwordEncoder;
     private JwtTokenProvider jwtTokenProvider;
     private AuthService authService;
@@ -49,7 +56,8 @@ class AuthServiceTest {
     void setUp() {
         passwordEncoder = new BCryptPasswordEncoder();
         jwtTokenProvider = new JwtTokenProvider("test-jwt-secret-key-for-unit-tests-only", 3600000L);
-        authService = new AuthService(userRepository, passwordEncoder, authenticationManager, jwtTokenProvider, auditLogRepository);
+        authService = new AuthService(userRepository, passwordEncoder, authenticationManager, jwtTokenProvider,
+                auditLogRepository, profileChangeRequestRepository, emailNotificationService);
     }
 
     @Test

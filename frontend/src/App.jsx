@@ -15,7 +15,6 @@ import InstructorCourseDetailPage from './pages/instructor/InstructorCourseDetai
 import EnrollmentsProvisioningPage from './pages/instructor/EnrollmentsProvisioningPage';
 import InactivityAlertsPage from './pages/instructor/InactivityAlertsPage';
 import ActivityHistoryPage from './pages/instructor/ActivityHistoryPage';
-import InstructorsPage from './pages/instructor/InstructorsPage';
 
 import CourseCataloguePage from './pages/learner/CourseCataloguePage';
 import MyLearningPage from './pages/learner/MyLearningPage';
@@ -24,6 +23,7 @@ import CourseLearningPlayerPage from './pages/learner/CourseLearningPlayerPage';
 import AccountSettingsPage from './pages/AccountSettingsPage';
 import AdminDashboardPage from './pages/admin/AdminDashboardPage';
 import AdminUsersPage from './pages/admin/AdminUsersPage';
+import AdminProfileRequestsPage from './pages/admin/AdminProfileRequestsPage';
 import AdminCoursesPage from './pages/admin/AdminCoursesPage';
 import AdminAuditLogsPage from './pages/admin/AdminAuditLogsPage';
 
@@ -114,14 +114,6 @@ function App() {
               </ProtectedRoute>
             }
           />
-          <Route
-            path="/instructor/instructors"
-            element={
-              <ProtectedRoute allowedRoles={['INSTRUCTOR']}>
-                <InstructorsPage />
-              </ProtectedRoute>
-            }
-          />
 
           {/* Learner Routes */}
           <Route
@@ -163,6 +155,14 @@ function App() {
             element={
               <ProtectedRoute allowedRoles={['ADMIN']}>
                 <AdminUsersPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/requests"
+            element={
+              <ProtectedRoute allowedRoles={['ADMIN']}>
+                <AdminProfileRequestsPage />
               </ProtectedRoute>
             }
           />

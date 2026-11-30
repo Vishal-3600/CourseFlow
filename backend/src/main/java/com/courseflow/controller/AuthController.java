@@ -6,9 +6,11 @@ import com.courseflow.service.AuthService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 import java.util.Map;
 
 @RestController
@@ -37,10 +39,25 @@ public class AuthController {
     }
 
     @PutMapping("/profile")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<UserResponse> updateProfile(
             @Valid @RequestBody UpdateProfileRequest request,
             @AuthenticationPrincipal CustomUserDetails currentUser) {
         return ResponseEntity.ok(authService.updateProfile(currentUser.getId(), request));
+    }
+
+    @PostMapping("/profile-change-request")
+    public ResponseEntity<ProfileChangeRequestResponse> requestProfileChange(
+            @Valid @RequestBody ProfileChangeRequestCreateDto request,
+            @AuthenticationPrincipal CustomUserDetails currentUser) {
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(authService.requestProfileChange(currentUser.getId(), request));
+    }
+
+    @GetMapping("/profile-change-requests/me")
+    public ResponseEntity<List<ProfileChangeRequestResponse>> myProfileChangeRequests(
+            @AuthenticationPrincipal CustomUserDetails currentUser) {
+        return ResponseEntity.ok(authService.getMyProfileChangeRequests(currentUser.getId()));
     }
 
     @PostMapping("/change-password")

@@ -32,6 +32,8 @@ class AdminServiceTest {
     @Mock private EnrollmentRepository enrollmentRepository;
     @Mock private CourseActivityLogRepository courseActivityLogRepository;
     @Mock private PlatformAuditLogRepository platformAuditLogRepository;
+    @Mock private ProfileChangeRequestRepository profileChangeRequestRepository;
+    @Mock private EmailNotificationService emailNotificationService;
     @Mock private PasswordEncoder passwordEncoder;
 
     @InjectMocks
@@ -133,5 +135,25 @@ class AdminServiceTest {
         assertEquals(7L, res.getTotalLearners());
         assertEquals(2L, res.getPublishedCourses());
         assertEquals(2L, res.getCompletedEnrollments());
+    }
+
+    @Test
+    void approveProfileChangeRequest_updatesUserAndSendsEmail() {
+        ProfileChangeRequest req = new ProfileChangeRequest(
+                instructor, "Instructor", "inst@courseflow.demo",
+                "Dr. Instructor", "dr.inst@courseflow.demo", "Name update");
+        when(userRepository.findById(1L)).thenReturn(Optional.of(admin));
+        when(profileChangeRequestRepository.findById(50L)).thenReturn(Optional.of(req));
+        when(userRepository.existsByEmailIgnoreCase("dr.inst@courseflow.demo")).thenReturn(false);
+        when(userRepository.save(any(User.class))).thenAnswer(inv -> inv.getArgument(0));
+        when(profileChangeRequestRepository.save(any(ProfileChangeRequest.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        var res = adminService.approveProfileChangeRequest(50L, null, 1L);
+
+        assertEquals(ProfileChangeStatus.APPROVED, res.getStatus());
+        assertEquals("Dr. Instructor", instructor.getName());
+        assertEquals("dr.inst@courseflow.demo", instructor.getEmail());
+        verify(emailNotificationService).sendProfileChangeApprovedEmail(
+                "dr.inst@courseflow.demo", "inst@courseflow.demo", "Dr. Instructor", "dr.inst@courseflow.demo");
     }
 }
